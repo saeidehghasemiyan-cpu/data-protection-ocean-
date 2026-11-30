@@ -12,7 +12,7 @@ The whole site is a single file, `index.html`, with no build step. Open it in a 
 
 All content lives in plain lists near the top of the script in `index.html`:
 
-- `TOPICS`: the topic islands (currently examples).
+- `TOPICS`: the 7 topic islands.
 - `SUBS`: the subtopics for each topic (currently examples).
 - `ITEMS`: every activity (format, topic, title, description, duration, languages). Set `files` per language, e.g. `files:{EN:'content/game-en.zip'}`, to make the download buttons serve real files.
 - `ASSETS`: optional image slots for the hero picture, mascot, format art and activity covers.

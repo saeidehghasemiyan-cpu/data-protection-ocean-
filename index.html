@@ -646,6 +646,9 @@ main>section{animation:enter .5s cubic-bezier(.3,1.3,.5,1)}
 .dlg input[type=password]{width:100%;font:600 20px Nunito,sans-serif;padding:12px 16px;border:3px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
 .aerr{margin:12px 0 0;background:#ffe0e0;color:#7a0b0b;border:2px solid #7a0b0b;border-radius:12px;padding:8px 12px;font-weight:800;font-size:15px}
 .me .xpw small{font-weight:800;color:var(--soft)}
+
+.plane{animation:planef 3s ease-in-out infinite;transform-box:fill-box}
+@keyframes planef{50%{transform:translate(8px,-8px) rotate(-6deg)}}
 </style>
 </head>
 <body>
@@ -654,7 +657,7 @@ main>section{animation:enter .5s cubic-bezier(.3,1.3,.5,1)}
   <nav>
     <button class="nb hide-s" data-go="topics">Topics</button>
     <button class="nb hide-s" data-go="formats">Formats</button>
-    <button class="nb me" data-go="journey" aria-label="My medals and score"><span class="av" id="hdrAv"></span><span class="xpw"><b><span id="hPts">0</span> points</b><small><span id="hMed">0</span> medals</small></span></button>
+    <button class="nb me" data-go="journey" aria-label="My medals and score"><span class="av" id="hdrAv"></span><span class="xpw"><b><span id="hPts">0</span> points</b><small><span id="hMed">0</span> <span id="hMedL">medals</span></small></span></button>
     <button class="nb hide-s" id="outB" data-signout>Sign out</button>
   </nav>
 </header>
@@ -718,7 +721,8 @@ phishing:`<svg viewBox="0 0 60 60"><path d="M30 4v22" ${S}/><g class="a-wob"><pa
 security:`<svg viewBox="0 0 60 60"><g class="a-bob"><path d="M30 6l20 7v13c0 13-9 21-20 27C19 47 10 39 10 26V13z" fill="#fff" ${S}/><path d="M22 30h16M22 30v-2M27 30v-2M32 30v-2M37 30v-2" ${S}/></g></svg>`,
 consent:`<svg viewBox="0 0 60 60"><g class="a-pulse"><path d="M30 50S8 37 8 22a11 11 0 0122-4 11 11 0 0122 4c0 15-22 28-22 28z" fill="#fff" ${S}/><path d="M21 27l6 6 12-12" fill="none" ${S}/></g></svg>`,
 retention:`<svg viewBox="0 0 60 60"><path d="M14 18h32l-3 34H17z" fill="#fff" ${S}/><path d="M10 18h40M24 18v-6h12v6M24 28v16M36 28v16" ${S}/><g class="a-spin"><circle cx="46" cy="14" r="10" fill="#ffd93d" ${S}/><path d="M46 8v6l4 2" ${S}/></g></svg>`};
-const TOPICS=[['ai','Responsible use of AI','Using AI tools without leaking secrets','#c9b6ff','Responsible AI',110,150],['breach','Data breach management','Spot it, report it, fix it, fast','#ff9aa0','Data breaches',320,95],['personal','Personal & highly sensitive data','What counts, and what needs extra care','#ffcf7a','Personal data',530,170],['rights','Your data rights','Access, delete, correct and more','#9ccbff','Data rights',740,95],['phishing','Spotting phishing & scams','Don’t take the bait','#8fe3d6','Phishing',900,215],['security','Passwords & safe devices','Lock the doors to your data','#a5e8a0','Passwords',760,380],['consent','Consent & sharing data','A clear yes before you share','#ffa9d4','Consent',520,410],['retention','Keeping & deleting data','Keep only what you need','#ffe27a','Keep & delete',260,385]];
+Object.assign(TI,{collect:TI.consent,sharing:TI.phishing,storing:TI.security});
+const TOPICS=[['personal','Understanding Personal & Sensitive Data','What counts as personal data, and what needs extra care','#ffcf7a','Personal data'],['collect','Collecting Data Responsibly','Only what you need, for a clear reason','#a5e8a0','Collecting data'],['sharing','Sharing & Transferring Data','Sending data safely, inside and outside','#8fe3d6','Sharing data'],['storing','Storing & Protecting Data','Safe places, strong locks and the right access','#9ccbff','Storing data'],['ai','AI & Data Protection','Using AI tools without leaking secrets','#c9b6ff','AI & data'],['retention','Keeping & Deleting Data','Keep only what you need, then delete it safely','#ffe27a','Keep & delete'],['breach','Data Breaches & Incidents','Spot it, report it, fix it, fast','#ff9aa0','Data breaches']];
 const TM=Object.fromEntries(TOPICS.map(t=>[t[0],t]));
 const L=['EN','ES','AR','FR'];
 const LN={EN:'English',ES:'Español',AR:'العربية',FR:'Français'};
@@ -759,14 +763,14 @@ const ITEMS=[
 ].map((r,i)=>({id:i,f:r[0],t:r[1],title:r[2],desc:r[3],dur:r[4],langs:L.filter((l,k)=>k===0||(i+k)%4!==0),files:{}}));
 /* EXAMPLE subtopics per topic: [name, short description]. Replace with the real ones. */
 const SUBS={
- ai:[['Safe prompting','What you can and can\u2019t type into an AI tool'],['AI and personal data','How AI tools use the data you give them'],['Checking AI answers','Spotting mistakes, bias and made-up facts']],
- breach:[['Spotting a breach','What counts as a data breach'],['Reporting fast','Who to tell, and the 72-hour rule'],['After a breach','Fixing things and learning from it']],
  personal:[['What is personal data?','Names, emails, IDs, locations and more'],['Highly sensitive data','Health, beliefs, biometrics and other special data'],['Anonymous or not?','Anonymised versus pseudonymised data']],
- rights:[['Seeing your data','Asking for a copy of your data'],['Fixing and deleting','Correcting or erasing your data']],
- phishing:[['Fake emails','Tricks hidden in your inbox'],['Scam messages and calls','Texts, chats and phone scams']],
- security:[['Strong passwords','Passphrases and password managers'],['Safe devices','Updates, locks and public Wi-Fi']],
- consent:[['A real yes','What valid consent looks like'],['Sharing with care','Photos, files and other people\u2019s data']],
- retention:[['How long to keep','Keeping only what you need'],['Deleting safely','Getting rid of data the right way']]};
+ collect:[['Only what you need','Collecting the minimum, and nothing extra'],['Clear reasons and consent','Having a good reason, and asking properly'],['Telling people','Explaining what you collect and why']],
+ sharing:[['Sharing inside your team','Who really needs to see it'],['Sending data outside','Partners, suppliers and safe sending'],['Transfers abroad','Extra care when data leaves the country']],
+ storing:[['Strong passwords','Passphrases and password managers'],['Safe devices and storage','Locks, updates and the right places to save'],['Who can access what','Giving access only to the right people']],
+ ai:[['Safe prompting','What you can and can\u2019t type into an AI tool'],['AI and personal data','How AI tools use the data you give them'],['Checking AI answers','Spotting mistakes, bias and made-up facts']],
+ retention:[['How long to keep','Keeping only what you need'],['Deleting safely','Getting rid of data the right way']],
+ breach:[['Spotting a breach or incident','What counts as a data breach'],['Reporting fast','Who to tell, and the 72-hour rule'],['After a breach','Fixing things and learning from it']]};
+{const RM={security:'storing',phishing:'breach',rights:'collect'};ITEMS.forEach(it=>{if(it.t==='consent')it.t=it.f==='videos'?'collect':'sharing';else if(RM[it.t])it.t=RM[it.t]})}
 {const c={};ITEMS.forEach(it=>{const k=c[it.t]=(c[it.t]||0);it.s=k%SUBS[it.t].length;c[it.t]=k+1})}
 const subItems=(t,i)=>ITEMS.filter(x=>x.t===t&&x.s===i);
 /* files: when real content arrives, set e.g. files:{EN:'content/breach-busters-en.zip',AR:'content/breach-busters-ar.zip'} */
@@ -803,7 +807,7 @@ function paint(){
  const lp=$('#logoP');if(lp&&!lp.innerHTML)lp.innerHTML=plat('plain',{head:1});
  document.querySelectorAll('.nm').forEach(e=>e.textContent=ST.name||'friend');
  $('#hdrAv').innerHTML=avatar(ST.av);
- $('#hPts').textContent=ST.xp;$('#hMed').textContent=ST.badges.length;$('#outB').hidden=!CUR;
+ $('#hPts').textContent=ST.xp;$('#hMed').textContent=ST.badges.length;$('#hMedL').textContent=ST.badges.length===1?'medal':'medals';$('#outB').hidden=!CUR;
  $('#shBtn').innerHTML=shieldy();
 }
 function ringSvg(p,label){const r=40,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="color-mix(in srgb,currentColor 14%,transparent)" stroke-width="12"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--flashcards)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="26" fill="currentColor">${label}</text></svg>`}
@@ -865,7 +869,7 @@ const swimmer=(goggles)=>`<svg viewBox="0 0 220 124" class="plat" aria-hidden="t
 const MASCOT='Pip';
 const NOUN={games:'games',videos:'videos',music:'songs',podcasts:'episodes',stories:'stories',comics:'comics',flashcards:'decks'};
 const FACC={games:'controller',videos:'popcorn',music:'headphones',podcasts:'mic',stories:'book',comics:'comic',flashcards:'cards'};
-const TACC={ai:'ai',breach:'alarm',personal:'magnifier',rights:'shield',phishing:'phish',security:'padlock',consent:'heart',retention:'bin'};
+const TACC={personal:'magnifier',collect:'heart',sharing:'shield',storing:'padlock',ai:'ai',retention:'bin',breach:'alarm'};
 const platy=()=>ASSETS.mascot?`<img src="${ASSETS.mascot}" alt="">`:plat('thumbs');
 const shieldy=()=>platy();
 const placeSvg=(svg,x,y,w,h)=>svg.replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
@@ -895,15 +899,17 @@ ${[170,230,290,350].map(x=>`<circle cx="${x}" cy="368" r="11" fill="#cdeefa" ${S
 
 
 const LM={
+ collect:`<path d="M-26 0l6-10M26 0l-6-10" stroke="#111" stroke-width="5" stroke-linecap="round"/><rect x="-36" y="-104" width="72" height="96" rx="9" fill="#c98b4e" stroke="#111" stroke-width="4"/><rect x="-27" y="-92" width="54" height="76" rx="3" fill="#fff" stroke="#111" stroke-width="3"/><rect x="-14" y="-110" width="28" height="14" rx="4" fill="#9aa0ac" stroke="#111" stroke-width="3.5"/>${[0,1,2].map(i=>`<rect x="-20" y="${-82+i*22}" width="12" height="12" rx="2" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M-18 ${-76+i*22}l3 3 6-7" fill="none" stroke="#2f9e5a" stroke-width="3" stroke-linecap="round"/><path d="M-2 ${-76+i*22}h20" stroke="#111" stroke-width="3" stroke-linecap="round"/>`).join('')}`,
+ sharing:`<path d="M-4 0v-50" stroke="#111" stroke-width="12" stroke-linecap="round"/><path d="M-4 0v-50" stroke="#a8743f" stroke-width="6" stroke-linecap="round"/><path d="M-38 -48v-30a20 20 0 0120-20h30a20 20 0 0120 20v30z" fill="#5f9fd4" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M-38 -78a20 20 0 0140 0v30" fill="none" stroke="#111" stroke-width="3"/><path d="M32 -84v-22h16l-4 6 4 6H32" fill="#e60000" stroke="#111" stroke-width="3" stroke-linejoin="round"/><rect x="-12" y="-72" width="30" height="20" rx="3" fill="#fff" stroke="#111" stroke-width="3"/><path d="M-12 -70l15 10 15-10" fill="none" stroke="#111" stroke-width="2.5"/><circle cx="3" cy="-56" r="5" fill="#efc93a" stroke="#111" stroke-width="2"/><g class="plane"><path d="M-46 -118l40 -12-22 26-4-10z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/></g>`,
  ai:`<rect x="-34" y="-30" width="68" height="30" rx="6" fill="#9aa0ac" stroke="#111" stroke-width="4"/><path d="M0 -92v-22" stroke="#111" stroke-width="4"/><circle class="a-blink" cy="-118" r="7" fill="#efc93a" stroke="#111" stroke-width="3.5"/><rect x="-28" y="-94" width="56" height="64" rx="12" fill="#dfe3ea" stroke="#111" stroke-width="4"/><rect x="-20" y="-86" width="40" height="28" rx="6" fill="#2b2b3a" stroke="#111" stroke-width="3"/><circle class="blink" cx="-9" cy="-72" r="5" fill="#7fe3f0"/><circle class="blink" cx="9" cy="-72" r="5" fill="#7fe3f0"/><path d="M-10 -46h20" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M-28 -60h-12v-14M28 -60h12v-14" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>`,
  breach:`<g class="smoke"><circle cx="-6" cy="-110" r="13" fill="#d9d4e2" stroke="#111" stroke-width="3"/><circle cx="12" cy="-124" r="10" fill="#d9d4e2" stroke="#111" stroke-width="3"/><text x="-6" y="-104" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="16" fill="#e60000">!</text></g><path d="M-62 0L-20 -84h40L62 0Z" fill="#8a6a55" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M-20 -84q20 12 40 0l-4 16q-6 10-10 0q-6 22-12 0q-6 10-10 0z" fill="#e60000" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/><path d="M-36 -30l14 4M24 -42l12 6" stroke="#6b4f3e" stroke-width="4" stroke-linecap="round"/>`,
  personal:`<path d="M-30 0v-44M30 0v-44" stroke="#111" stroke-width="10"/><path d="M-30 0v-44M30 0v-44" stroke="#a8743f" stroke-width="4"/><rect x="-48" y="-104" width="96" height="62" rx="9" fill="#fff" stroke="#111" stroke-width="4"/><rect x="-48" y="-104" width="96" height="16" rx="9" fill="#5f9fd4" stroke="#111" stroke-width="4"/><circle cx="-24" cy="-64" r="13" fill="#efc93a" stroke="#111" stroke-width="3.5"/><path d="M-4 -70h38M-4 -58h28" stroke="#111" stroke-width="4" stroke-linecap="round"/>`,
  rights:`<path d="M-46 0V-64h92V0z" fill="#e7d5d9" stroke="#111" stroke-width="4"/><path d="M-56 0V-88h22V0zM34 0V-88h22V0z" fill="#f4eaec" stroke="#111" stroke-width="4"/><path d="M-56 -88v-8h6v6h4v-6h6v6h4v-6h6v8M34 -88v-8h6v6h4v-6h6v6h4v-6h6v8" fill="#f4eaec" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/><path d="M-14 0v-20a14 14 0 0128 0V0z" fill="#3b2f4a" stroke="#111" stroke-width="4"/><path d="M0 -64v-40" stroke="#111" stroke-width="4"/><path class="flagw" d="M0 -104h28l-7 8 7 8H0z" fill="#e60000" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M0 -54l12 4v6c0 7-5 11-12 14-7-3-12-7-12-14v-6z" fill="#5f9fd4" stroke="#111" stroke-width="3"/><path d="M-5 -44l4 4 6-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
  phishing:`<path d="M-50 0V-22h100V0" fill="none" stroke="#111" stroke-width="10"/><path d="M-50 0V-22h100V0" fill="none" stroke="#a8743f" stroke-width="4"/><path d="M-56 -26h112" stroke="#111" stroke-width="12" stroke-linecap="round"/><path d="M-56 -26h112" stroke="#c98b4e" stroke-width="6" stroke-linecap="round"/><path d="M-30 -26v-56" stroke="#111" stroke-width="5"/><path d="M-30 -82q50-30 80 10" fill="none" stroke="#7d4e25" stroke-width="5" stroke-linecap="round"/><g class="hookb"><path d="M50 -72v34" stroke="#111" stroke-width="2"/><path d="M50 -38v6a6 6 0 01-12 0" fill="none" stroke="#9aa0ac" stroke-width="3.5" stroke-linecap="round"/><rect x="36" y="-58" width="28" height="18" rx="3" fill="#fff" stroke="#111" stroke-width="3"/><path d="M36 -56l14 9 14-9" fill="none" stroke="#111" stroke-width="2.5"/></g><path d="M-46 -60l14-24 14 24z" fill="#efc93a" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/><path d="M-32 -76v8M-32 -64v1" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>`,
- security:`<path d="M-26 -66v-14a26 26 0 0152 0v14" fill="none" stroke="#111" stroke-width="16"/><path d="M-26 -66v-14a26 26 0 0152 0v14" fill="none" stroke="#c7ccd6" stroke-width="8"/><rect x="-40" y="-70" width="80" height="70" rx="12" fill="#efc93a" stroke="#111" stroke-width="4"/><path d="M-30 -58h60" stroke="#f7dc7a" stroke-width="5" stroke-linecap="round"/><circle cy="-40" r="9" fill="#111"/><path d="M0 -38l-7 22h14z" fill="#111"/>`,
+ storing:`<path d="M-26 -66v-14a26 26 0 0152 0v14" fill="none" stroke="#111" stroke-width="16"/><path d="M-26 -66v-14a26 26 0 0152 0v14" fill="none" stroke="#c7ccd6" stroke-width="8"/><rect x="-40" y="-70" width="80" height="70" rx="12" fill="#efc93a" stroke="#111" stroke-width="4"/><path d="M-30 -58h60" stroke="#f7dc7a" stroke-width="5" stroke-linecap="round"/><circle cy="-40" r="9" fill="#111"/><path d="M0 -38l-7 22h14z" fill="#111"/>`,
  consent:`<path d="M0 0v-46" stroke="#111" stroke-width="12" stroke-linecap="round"/><path d="M0 0v-46" stroke="#a8743f" stroke-width="6" stroke-linecap="round"/><path class="a-pulse" d="M0 -40s-50-26-50-58a24 24 0 0150-10 24 24 0 0150 10c0 32-50 58-50 58z" fill="#ff7aa8" stroke="#111" stroke-width="4"/><path d="M-16 -76l11 11 21-22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
  retention:`<rect x="-24" y="-92" width="48" height="92" fill="#c98b4e" stroke="#111" stroke-width="4"/><path d="M-30 -92L0 -122L30 -92Z" fill="#e60000" stroke="#111" stroke-width="4" stroke-linejoin="round"/><circle cy="-66" r="17" fill="#fff" stroke="#111" stroke-width="4"/><g class="hand"><path d="M0 -66v-11" stroke="#111" stroke-width="3.5" stroke-linecap="round"/></g><path d="M0 -66l7 5" stroke="#111" stroke-width="3.5" stroke-linecap="round"/><path d="M-10 0v-22a10 10 0 0120 0V0z" fill="#3b2f4a" stroke="#111" stroke-width="3.5"/><path d="M34 0l-4-26h22l-4 26z" fill="#2f8f84" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/><path d="M28 -28h26" stroke="#111" stroke-width="4" stroke-linecap="round"/>`};
-const ISPOS={ai:[125,118],breach:[375,104],personal:[625,118],rights:[875,104],phishing:[875,300],security:[625,314],consent:[375,300],retention:[125,314]};
+const ISPOS={personal:[125,118],collect:[375,104],sharing:[625,118],storing:[875,104],ai:[750,310],retention:[500,296],breach:[250,310]};
 function mapSvg(){
  const pts=TOPICS.map(t=>ISPOS[t[0]]);
  let d=`M${pts[0][0]} ${pts[0][1]+20}`;for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i];d+=i===4?` C${p[0]+110} ${p[1]+40} ${q[0]+110} ${q[1]-40} ${q[0]} ${q[1]+20}`:` S${(p[0]+q[0])/2} ${(p[1]+q[1])/2+(i%2?46:-6)} ${q[0]} ${q[1]+20}`}
@@ -962,7 +968,7 @@ function home(){
  <svg class="shore2" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70V36Q160 6 340 30T720 26T1100 34T1440 24V70z" fill="var(--sea)"/><path d="M0 36Q160 6 340 30T720 26T1100 34T1440 24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9" class="surf2"/></svg>
  <div class="band sea" id="topics"><div class="wrap"><div class="seahead"><div><span class="tagx tt2 big2">Topics</span><h2>What do you want to learn about?</h2><p>Pick an island, then choose a subtopic to see all its activities.</p></div>
   <div class="voy"><b>Your voyage</b><span class="flags">${TOPICS.map(t=>{const c=count(0,t[0]),d=c&&doneIn(0,t[0])===c;return `<svg viewBox="0 0 30 40" class="${d?'on':''}" aria-hidden="true"><path d="M5 2v36" stroke="#111" stroke-width="3.5" stroke-linecap="round"/><path d="M5 3h20l-6 7 6 7H5z" fill="${d?'#e60000':'#fff'}" stroke="#111" stroke-width="3" stroke-linejoin="round"/></svg>`}).join('')}</span><small>${conq} of ${TOPICS.length} islands conquered</small></div></div>
-  <div class="mapwrap" id="mapwrap">${mapSvg()}<div class="iscard" id="iscard" hidden></div></div><div class="tgrid">${tc}</div><p class="note">These topics are examples. The real ones will be added with the content.</p></div></div>
+  <div class="mapwrap" id="mapwrap">${mapSvg()}<div class="iscard" id="iscard" hidden></div></div><div class="tgrid">${tc}</div><p class="note">The subtopics and activities inside the islands are examples until the real content is added.</p></div></div>
  </section>`;
 }
 function deco(f){
@@ -1108,7 +1114,7 @@ function tip(){
  if(!$('#onbOv').hidden||!$('#itemOv').hidden)return;
 const untried=FORMATS.find(f=>!ST.formats.includes(f[0])),lock=BADGES.find(b=>!ST.badges.includes(b[0]));
  const tips=[];
- tips.push([`You have ${ST.xp} points and ${ST.badges.length} medals, ${nm()}. Keep going!`,null]);
+ tips.push([`You have ${ST.xp} points and ${ST.badges.length} ${ST.badges.length===1?'medal':'medals'}, ${nm()}. Keep going!`,null]);
  if(untried)tips.push([`You haven\u2019t tried ${untried[1].toLowerCase()} yet. Want to peek?`,untried[0]]);
  if(lock)tips.push([`Next medal to win: ${lock[1]}. ${lock[2]}!`,'journey']);
  tips.push([`Can\u2019t decide? Try the Surprise me! card. Splash!`,null]);
