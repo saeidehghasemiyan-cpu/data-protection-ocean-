@@ -671,6 +671,9 @@ main>section{animation:enter .5s cubic-bezier(.3,1.3,.5,1)}
 .star5{animation:none}
 .dolphin{animation:dolph 7s ease-in-out infinite}
 @keyframes dolph{0%,60%{transform:translate(0,40px) rotate(0);opacity:0}70%{opacity:1}80%{transform:translate(30px,-10px) rotate(-12deg);opacity:1}92%{transform:translate(60px,30px) rotate(20deg);opacity:1}100%{transform:translate(60px,40px);opacity:0}}
+
+/* show at 75% scale on larger screens */
+@media(min-width:800px){body{zoom:.75}}
 </style>
 </head>
 <body>
@@ -1180,7 +1183,7 @@ function burst(x,y,n=90){if(RM)return;for(let i=0;i<n;i++)parts.push({x,y,vx:(Ma
 function loop(){cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.life-->0&&p.y<innerHeight+20);for(const p of parts){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;if(p.s===0){cx.beginPath();cx.arc(0,0,p.r/2,0,7);cx.fill()}else cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}raf=parts.length?requestAnimationFrame(loop):0;if(!raf)cx.clearRect(0,0,innerWidth,innerHeight)}
 let lastS=0;
 const TRAIL=['<path d="M7 10V7a5 5 0 0110 0v3" fill="none" stroke="#111" stroke-width="2.5"/><rect x="5" y="10" width="14" height="11" rx="2.5" fill="#efc93a" stroke="#111" stroke-width="2"/><circle cx="12" cy="15" r="1.8" fill="#111"/>','<path d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5z" fill="#5f9fd4" stroke="#111" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>','<circle cx="7" cy="12" r="4" fill="none" stroke="#111" stroke-width="2.5"/><path d="M11 12h10M17 12v4M20 12v3" stroke="#111" stroke-width="2.5" stroke-linecap="round"/><circle cx="7" cy="12" r="4" fill="none" stroke="#efc93a" stroke-width="1"/>','<path d="M6 2h9l4 4v16H6z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/><path d="M9 10h7M9 14h7M9 18h4" stroke="#e60000" stroke-width="2" stroke-linecap="round"/>','<path d="M6 18a4 4 0 010-8 6 6 0 0111.5-1A4.5 4.5 0 0118 18z" fill="#fff" stroke="#111" stroke-width="2"/><rect x="9.5" y="12" width="5" height="4.5" rx="1" fill="#2f9e5a"/><path d="M10.5 12v-1.5a1.5 1.5 0 013 0V12" fill="none" stroke="#2f9e5a" stroke-width="1.4"/>'];
-if(!RM&&matchMedia('(pointer:fine)').matches)addEventListener('pointermove',e=>{const n=performance.now();if(n-lastS<90)return;lastS=n;const s=document.createElement('i');s.className='spark';s.innerHTML=`<svg viewBox="0 0 24 24">${TRAIL[(n/90|0)%TRAIL.length]}</svg>`;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),900)});
+if(!RM&&matchMedia('(pointer:fine)').matches)addEventListener('pointermove',e=>{const n=performance.now();if(n-lastS<90)return;lastS=n;const s=document.createElement('i');s.className='spark';s.innerHTML=`<svg viewBox="0 0 24 24">${TRAIL[(n/90|0)%TRAIL.length]}</svg>`;const z=ZM();s.style.left=e.clientX/z+'px';s.style.top=e.clientY/z+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),900)});
 document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.tilt');if(!c||RM)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--ry',(x-.5)*12+'deg');c.style.setProperty('--rx',(.5-y)*12+'deg');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')});
 document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.tilt');if(c&&!c.contains(e.relatedTarget)){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}});
 
@@ -1229,11 +1232,12 @@ document.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('isl')){e.preventDefault();go(e.target.dataset.go)}
 });
 document.addEventListener('pointermove',e=>{const h=$('#heroart');if(!h||RM)return;const r=h.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;h.querySelectorAll('[data-d]').forEach(g=>{const d=+g.dataset.d;g.setAttribute('transform',`translate(${(x*-16*d).toFixed(1)} ${(y*-8*d).toFixed(1)})`)})});
+const ZM=()=>parseFloat(getComputedStyle(document.body).zoom)||1;
 function isCard(g){const c=$('#iscard'),w=$('#mapwrap');if(!c||!w)return;if(!g){c.hidden=true;return}
  const id=g.dataset.go.slice(6),t=TM[id],n=count(0,id),k=doneIn(0,id);
  c.innerHTML=`<span class="tagx tt2">Topic</span><b>${t[1]}</b><p>${t[2]}.</p><div class="fchips">${SUBS[id].map(sb=>`<span style="--c:#fff6d6">${esc(sb[0])}</span>`).join('')}</div><small>${SUBS[id].length} subtopics &middot; ${k} of ${n} done</small>`;
  const r=g.getBoundingClientRect(),R=w.getBoundingClientRect();c.hidden=false;const cw=c.offsetWidth,ch=c.offsetHeight;
- let x=r.left-R.left+r.width/2-cw/2,y=r.top-R.top-ch-6;if(y<0)y=r.bottom-R.top+6;x=Math.max(4,Math.min(R.width-cw-4,x));c.style.left=x+'px';c.style.top=y+'px'}
+ const zz=ZM();let x=r.left-R.left+r.width/2-cw*zz/2,y=r.top-R.top-ch*zz-6;if(y<0)y=r.bottom-R.top+6;x=Math.max(4,Math.min(R.width-cw-4,x));const z=ZM();c.style.left=x/z+'px';c.style.top=y/z+'px'}
 document.addEventListener('pointerover',e=>{const g=e.target.closest&&e.target.closest('.isl');if(g)isCard(g);else if(!e.target.closest||!e.target.closest('#iscard'))isCard(null)});
 document.addEventListener('focusin',e=>{const g=e.target.closest&&e.target.closest('.isl');isCard(g||null)});
 const CHEER=[
