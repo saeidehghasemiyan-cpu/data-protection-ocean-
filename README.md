@@ -17,4 +17,8 @@ All content lives in plain lists near the top of the script in `index.html`:
 - `ITEMS`: every activity (format, topic, title, description, duration, languages). Set `files` per language, e.g. `files:{EN:'content/game-en.zip'}`, to make the download buttons serve real files.
 - `ASSETS`: optional image slots for the hero picture, mascot, format art and activity covers.
 
-Progress is stored in each visitor's own browser (localStorage).
+## Accounts and progress
+
+Visitors create an account with a nickname and password, and can sign out and back in. Accounts and progress are saved in that browser only (localStorage), so signing in on another device starts fresh. Passwords are never stored as text: only a salted PBKDF2 hash is kept. Forgotten passwords can't be recovered.
+
+There are no levels: people earn points (open an activity +5, finish +25, first download +10, medal +30) and collect 8 medals.

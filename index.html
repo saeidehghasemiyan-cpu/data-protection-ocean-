@@ -637,6 +637,15 @@ main>section{animation:enter .5s cubic-bezier(.3,1.3,.5,1)}
 .crumbs button{border:2px solid #111;background:#fff;border-radius:999px;padding:4px 12px;font-weight:800;min-height:36px;color:#111}
 .crumbs b{font-weight:800}
 .subnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:28px}
+
+/* accounts v12 */
+#outB[hidden]{display:none}
+.atabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);border:3px solid var(--line);border-radius:16px;padding:4px;margin-top:16px}
+.atabs button{border:0;border-radius:11px;background:none;font:700 16px Fredoka,sans-serif;min-height:42px;color:var(--ink)}
+.atabs button[aria-selected=true]{background:var(--card);box-shadow:0 3px 0 var(--line)}
+.dlg input[type=password]{width:100%;font:600 20px Nunito,sans-serif;padding:12px 16px;border:3px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
+.aerr{margin:12px 0 0;background:#ffe0e0;color:#7a0b0b;border:2px solid #7a0b0b;border-radius:12px;padding:8px 12px;font-weight:800;font-size:15px}
+.me .xpw small{font-weight:800;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -645,7 +654,8 @@ main>section{animation:enter .5s cubic-bezier(.3,1.3,.5,1)}
   <nav>
     <button class="nb hide-s" data-go="topics">Topics</button>
     <button class="nb hide-s" data-go="formats">Formats</button>
-    <button class="nb me" data-go="journey" aria-label="My journey"><span class="av" id="hdrAv"></span><span class="xpw"><b>Level <span id="hLv">1</span></b><span class="mini"><i id="hXp" style="width:0"></i></span></span></button>
+    <button class="nb me" data-go="journey" aria-label="My medals and score"><span class="av" id="hdrAv"></span><span class="xpw"><b><span id="hPts">0</span> points</b><small><span id="hMed">0</span> medals</small></span></button>
+    <button class="nb hide-s" id="outB" data-signout>Sign out</button>
   </nav>
 </header>
 <main id="app"></main>
@@ -670,8 +680,19 @@ const ASSETS={hero:'',mascot:'',formats:{games:'',videos:'',music:'',podcasts:''
 
 /* ===== state ===== */
 const DEF={name:'',av:0,xp:0,opened:[],done:[],formats:[],badges:[],langs:false,decks:0,onboarded:false};
-let ST;try{ST=Object.assign({},DEF,JSON.parse(localStorage.getItem('dpw2')||'{}'))}catch(e){ST=Object.assign({},DEF)}
-const save=()=>{try{localStorage.setItem('dpw2',JSON.stringify(ST))}catch(e){}};
+/* ===== accounts: saved on this device only ===== */
+const ACC_KEY='dpo-accounts',CUR_KEY='dpo-current';
+const getAccts=()=>{try{return JSON.parse(localStorage.getItem(ACC_KEY)||'{}')||{}}catch(e){return {}}};
+const setAccts=a=>{try{localStorage.setItem(ACC_KEY,JSON.stringify(a));return true}catch(e){return false}};
+let CUR=null;try{CUR=localStorage.getItem(CUR_KEY)}catch(e){}
+let ST=Object.assign({},DEF);
+{const a=getAccts();if(CUR&&a[CUR])ST=Object.assign({},DEF,a[CUR].data);else CUR=null}
+const save=()=>{if(!CUR)return;const a=getAccts();if(a[CUR]){a[CUR].data=ST;setAccts(a)}};
+const keyOf=n=>n.trim().toLowerCase();
+async function hashPw(pw,salt){const enc=new TextEncoder();
+ try{if(window.crypto&&crypto.subtle){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},k,256);return 'p:'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+ let h=2166136261;const t=salt+'|'+pw;for(let r=0;r<5000;r++)for(let i=0;i<t.length;i++){h^=t.charCodeAt(i)+r;h=Math.imul(h,16777619)>>>0}return 'f:'+h.toString(16)}
+const newSalt=()=>{try{return [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return String(Math.random()).slice(2)}};
 const dayN=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const today=String(dayN());
 
@@ -756,8 +777,6 @@ breach:[['Personal data breach','A security incident that leads to personal data
 ai:[['Before you paste','Don’t put personal, confidential or customer data into AI tools your organisation hasn’t approved.'],['Human in the loop','A person checks AI output before it is used for decisions about people.'],['Hallucination','AI can sound confident and still be wrong. Check facts and sources.'],['Bias','AI can repeat unfairness from its training data. Test and watch outputs.'],['Transparency','Tell people when they are dealing with AI or when it helps decide about them.'],['Automated decisions','People have rights when a decision with legal or similarly big effects is made solely by a machine.']],
 rights:[['Right of access','Ask an organisation for a copy of the personal data it holds about you.'],['Right to rectification','Have wrong or incomplete data corrected.'],['Right to erasure','Ask for your data to be deleted in certain cases, sometimes called the right to be forgotten.'],['Right to data portability','Get your data in a usable format to move it to another service.'],['Right to object','Say no to some uses of your data, including direct marketing at any time.'],['How fast must they reply?','Within one month, which can be extended by two more months for complex requests.']]};
 
-const LEVELS=[[0,'Curious Cadet'],[60,'Data Scout'],[140,'Privacy Ranger'],[250,'Shield Keeper'],[400,'Breach Buster'],[600,'Data Guardian'],[850,'Privacy Hero'],[1150,'Data Protection Legend']];
-const lvl=xp=>{let i=0;while(i<LEVELS.length-1&&xp>=LEVELS[i+1][0])i++;return i};
 const BADGES=[
 ['first','First steps','Open your first activity','#ff5a5f',`<path d="M36 70l8-30 10 20 8-18 8 28" fill="none" ${S}/>`],
 ['explorer','Explorer','Try 3 different formats','#3a86ff',`<circle cx="50" cy="50" r="16" fill="#fff" ${S}/><path d="M50 38l5 12-5 12-5-12z" fill="#ff5a5f" ${S}/>`],
@@ -784,7 +803,7 @@ function paint(){
  const lp=$('#logoP');if(lp&&!lp.innerHTML)lp.innerHTML=plat('plain',{head:1});
  document.querySelectorAll('.nm').forEach(e=>e.textContent=ST.name||'friend');
  $('#hdrAv').innerHTML=avatar(ST.av);
- const i=lvl(ST.xp),a=LEVELS[i][0],b=LEVELS[i+1]?LEVELS[i+1][0]:a+1;$('#hLv').textContent=i+1;$('#hXp').style.width=Math.min(100,(ST.xp-a)/(b-a)*100)+'%';
+ $('#hPts').textContent=ST.xp;$('#hMed').textContent=ST.badges.length;$('#outB').hidden=!CUR;
  $('#shBtn').innerHTML=shieldy();
 }
 function ringSvg(p,label){const r=40,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="color-mix(in srgb,currentColor 14%,transparent)" stroke-width="12"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--flashcards)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="26" fill="currentColor">${label}</text></svg>`}
@@ -920,7 +939,6 @@ function hutSvg(f,k,n){
 </svg>`;
 }
 function home(){
- const i=lvl(ST.xp),a=LEVELS[i][0],b=LEVELS[i+1]?LEVELS[i+1][0]:a,p=b>a?(ST.xp-a)/(b-a):1;
  const orbs=FORMATS.map((f,j)=>{const n=count(f[0]),k=doneIn(f[0]);return `<button class="port" style="--c:var(--${f[0]});--t:var(--${f[0]}-t);--d:-${(j*.6).toFixed(1)}s" data-go="${f[0]}" aria-label="${f[1]}: ${n} ${NOUN[f[0]]}"><span class="pring"><span class="glass">${ASSETS.formats[f[0]]?`<img src="${ASSETS.formats[f[0]]}" alt="">`:plat(FACC[f[0]])}<i class="shine"></i><i class="mb m1"></i><i class="mb m2"></i><i class="mb m3"></i></span></span><span class="plq"><b>${f[1]}</b></span></button>`}).join('');
  const conq=TOPICS.filter(t=>count(0,t[0])&&doneIn(0,t[0])===count(0,t[0])).length;
  const tc=TOPICS.map(t=>`<button class="tcard" style="--c:${t[3]}" data-go="topic-${t[0]}"><span class="ti">${plat(TACC[t[0]])}</span><span><b>${t[1]}</b><small>${doneIn(0,t[0])} of ${count(0,t[0])} done</small></span></button>`).join('');
@@ -934,7 +952,7 @@ function home(){
    <button class="big" data-go="formats"><span class="ic" style="background:var(--games-t)">${plat('controller',{head:1})}</span><span><b>Choose a format</b><small>How do I want to learn?</small></span></button>
   </div></div><div class="heroart" id="heroart">${scene()}</div></div></div>
  <div class="ticker" aria-hidden="true"><div>${['Lock your screen','Think before you click','Share only what you need','Report breaches fast','Ask before you share','AI is a tool, not a diary','Strong passwords win'].map(s=>`<span>${s}</span>`).join('').repeat(2)}</div></div>
- <div class="band strip"><div class="wrap sgrid"><span class="sav">${avatar(ST.av)}</span><div><b>Level ${i+1} &middot; ${LEVELS[i][1]}</b><div class="bar"><i style="width:${p*100}%"></i></div><small>${b>a?`${b-ST.xp} XP to ${LEVELS[i+1][1]}`:'Top level reached!'} &middot; ${ST.done.length} of ${ITEMS.length} activities done</small></div><div class="medals">${BADGES.map(x=>medal(x,ST.badges.includes(x[0]))).join('')}</div><button class="go ghost" data-go="journey">My journey</button></div></div>
+ <div class="band strip"><div class="wrap sgrid"><span class="sav">${avatar(ST.av)}</span><div><b>${nm()}\u2019s score: ${ST.xp} points</b><small>${ST.badges.length} of ${BADGES.length} medals &middot; ${ST.done.length} of ${ITEMS.length} activities done</small></div><div class="medals">${BADGES.map(x=>medal(x,ST.badges.includes(x[0]))).join('')}</div><button class="go ghost" data-go="journey">My medals</button></div></div>
  <svg class="wtop" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V30Q180 0 360 30T720 30T1080 30T1440 30V60z" fill="var(--sea)"/><path d="M0 30Q180 0 360 30T720 30T1080 30T1440 30" fill="none" stroke="var(--line)" stroke-width="3"/></svg>
  <div class="band deep" id="formats"><div class="rays" aria-hidden="true"></div><div class="deco2" aria-hidden="true"><span class="fishx" style="top:40%;animation-duration:26s;animation-delay:-3s"><svg viewBox="0 0 60 30" style="width:54px"><path d="M8 15c10-14 32-14 42 0-10 14-32 14-42 0z" fill="#efc93a" stroke="#111" stroke-width="3"/><path d="M8 15L-2 6v18z" fill="#efc93a" stroke="#111" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="12" r="3" fill="#111"/></svg></span><span class="fishx" style="top:56%;animation-duration:34s;animation-delay:-12s"><svg viewBox="0 0 60 30" style="width:44px"><path d="M8 15c10-14 32-14 42 0-10 14-32 14-42 0z" fill="#ff7aa8" stroke="#111" stroke-width="3"/><path d="M8 15L-2 6v18z" fill="#ff7aa8" stroke="#111" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="12" r="3" fill="#111"/></svg></span><span class="fishx" style="top:70%;animation-duration:30s;animation-delay:-20s"><svg viewBox="0 0 60 30" style="width:60px"><path d="M8 15c10-14 32-14 42 0-10 14-32 14-42 0z" fill="#9ed6cf" stroke="#111" stroke-width="3"/><path d="M8 15L-2 6v18z" fill="#9ed6cf" stroke="#111" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="12" r="3" fill="#111"/></svg></span><span class="fishx" style="top:48%;animation-duration:40s;animation-delay:-28s"><svg viewBox="0 0 60 30" style="width:38px"><path d="M8 15c10-14 32-14 42 0-10 14-32 14-42 0z" fill="#ff9f1c" stroke="#111" stroke-width="3"/><path d="M8 15L-2 6v18z" fill="#ff9f1c" stroke="#111" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="12" r="3" fill="#111"/></svg></span><i class="rb" style="left:0%;width:6px;height:6px;animation-duration:7s;animation-delay:-0.0s"></i><i class="rb" style="left:37%;width:11px;height:11px;animation-duration:8s;animation-delay:-1.1s"></i><i class="rb" style="left:74%;width:16px;height:16px;animation-duration:9s;animation-delay:-2.2s"></i><i class="rb" style="left:11%;width:6px;height:6px;animation-duration:10s;animation-delay:-3.3s"></i><i class="rb" style="left:48%;width:11px;height:11px;animation-duration:11s;animation-delay:-4.4s"></i><i class="rb" style="left:85%;width:16px;height:16px;animation-duration:7s;animation-delay:-5.5s"></i><i class="rb" style="left:22%;width:6px;height:6px;animation-duration:8s;animation-delay:-6.6s"></i><i class="rb" style="left:59%;width:11px;height:11px;animation-duration:9s;animation-delay:-7.7s"></i><i class="rb" style="left:96%;width:16px;height:16px;animation-duration:10s;animation-delay:-8.8s"></i><i class="rb" style="left:33%;width:6px;height:6px;animation-duration:11s;animation-delay:-9.9s"></i><i class="rb" style="left:70%;width:11px;height:11px;animation-duration:7s;animation-delay:-11.0s"></i><i class="rb" style="left:7%;width:16px;height:16px;animation-duration:8s;animation-delay:-12.1s"></i><i class="rb" style="left:44%;width:6px;height:6px;animation-duration:9s;animation-delay:-13.2s"></i><i class="rb" style="left:81%;width:11px;height:11px;animation-duration:10s;animation-delay:-14.3s"></i><i class="rb" style="left:18%;width:16px;height:16px;animation-duration:11s;animation-delay:-15.4s"></i><i class="rb" style="left:55%;width:6px;height:6px;animation-duration:7s;animation-delay:-16.5s"></i></div><div class="wrap">
   <div class="seahead"><div><span class="tagx ff2 big2">Formats</span><h2>How do you want to learn?</h2><p>Pick a window: play a game, watch a video, listen to a song and more.</p></div><div class="diver">${swimmer(1)}</div></div>
@@ -962,7 +980,7 @@ function deco(f){
 
 function bubbles(){let s='';for(let i=0;i<10;i++){const z=16+((i*37)%50);s+=`<i style="left:${(i*97)%100}%;width:${z}px;height:${z}px;animation-duration:${6+(i%5)*2}s;animation-delay:-${i*1.3}s"></i>`}return `<div class="bubbles" aria-hidden="true">${s}</div>`}
 function itemCard(it){const t=TM[it.t],dn=ST.done.includes(it.id),op=ST.opened.includes(it.id);const img=ASSETS.items[it.id];
- return `<div class="item tilt" style="--c:var(--${it.f}-t);--s:var(--${it.f})"><button class="itm" data-item="${it.id}"><span class="thumb">${img?`<img src="${img}" alt="">`:plat(FACC[it.f])}${dn?'<span class="state done">Done</span>':op?'':'<span class="state new">New</span>'}<span class="tt">${TI[it.t]}${esc(t[4])}</span><span class="dur">${esc(it.dur)}</span></span><span class="ib"><b>${esc(it.title)}</b><span class="p">${esc(it.desc)}</span><span class="langs">${it.langs.map(l=>`<span>${l}</span>`).join('')}<span class="xp">${dn?'Completed':'+25 XP'}</span></span></span></button><button class="dlb" data-dlopen="${it.id}" aria-label="Download ${esc(it.title)}" title="Download">${DLI}</button></div>`}
+ return `<div class="item tilt" style="--c:var(--${it.f}-t);--s:var(--${it.f})"><button class="itm" data-item="${it.id}"><span class="thumb">${img?`<img src="${img}" alt="">`:plat(FACC[it.f])}${dn?'<span class="state done">Done</span>':op?'':'<span class="state new">New</span>'}<span class="tt">${TI[it.t]}${esc(t[4])}</span><span class="dur">${esc(it.dur)}</span></span><span class="ib"><b>${esc(it.title)}</b><span class="p">${esc(it.desc)}</span><span class="langs">${it.langs.map(l=>`<span>${l}</span>`).join('')}<span class="xp">${dn?'Completed':'+25 points'}</span></span></span></button><button class="dlb" data-dlopen="${it.id}" aria-label="Download ${esc(it.title)}" title="Download">${DLI}</button></div>`}
 function formatPage(f,t){
  const F=FM[f],list=ITEMS.filter(i=>i.f===f&&(!t||i.t===t)),n=count(f),k=doneIn(f);
  const chips=[`<button class="chip" data-go="${f}" aria-pressed="${!t}">All topics</button>`].concat(TOPICS.filter(x=>count(f,x[0])).map(x=>`<button class="chip" data-go="${f}-on-${x[0]}" aria-pressed="${t===x[0]}">${TI[x[0]]}${x[4]}</button>`)).join('');
@@ -978,6 +996,14 @@ function topicPage(t){
  return `<section><div class="band pban" style="--c:${T[3]};color:#1b1838">${bubbles()}<div class="wrap"><div class="bigic">${plat(TACC[t])}</div><div style="flex:1 1 300px"><button class="nb back" data-go="topics">&larr; All topics</button><h1>${T[1]}</h1><p>${T[2]}. ${k} of ${n} activities done${n&&k===n?', island conquered!':''}</p></div></div></div>
  <div class="band"><div class="wrap"><div class="shead"><span class="tagx tt2 big2">Subtopics</span><h2>Pick a subtopic</h2><p>Each one has everything about it in one place: games, videos, songs and more.</p></div><div class="subgrid">${cards}</div>
  <p class="note">Example subtopics: the real ones will be added with the content.</p></div></div></section>`;
+}
+function journey(){
+ const m=ST.badges.length;
+ return `<section><div class="band pban" style="--c:#1b1838">${bubbles()}<div class="wrap"><div class="bigic">${avatar(ST.av)}</div><div style="flex:1 1 300px"><button class="nb back" data-go="home">&larr; Home</button><h1>${nm()}\u2019s medals</h1><p>${ST.xp} points &middot; ${m} of ${BADGES.length} medals &middot; ${ST.done.length} of ${ITEMS.length} activities done</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="nb back" id="editMe">Change avatar</button><button class="nb back" id="resetMe">Start over</button><button class="nb back" data-signout>Sign out</button></div></div></div></div>
+ <div class="band"><div class="wrap"><div class="shead"><h2>Medals</h2><p>Win medals as you explore. Each one adds 30 points to your score.</p></div><div class="bgrid">${BADGES.map(b=>`<div class="badge ${ST.badges.includes(b[0])?'':'lock'}">${medal(b,ST.badges.includes(b[0]))}<b>${b[1]}</b><small>${b[2]}</small></div>`).join('')}</div>
+ <div class="shead" style="margin-top:36px"><h2>How you score</h2></div><div class="chips"><span class="chip">Open a new activity: +5</span><span class="chip">Finish an activity: +25</span><span class="chip">Win a medal: +30</span><span class="chip">First download: +10</span></div>
+ <div class="jgrid" style="margin-top:28px"><div><div class="shead"><h2>Topics</h2></div>${TOPICS.map(t=>{const n=count(0,t[0]),k=doneIn(0,t[0]);return `<div class="trow"><span>${t[4]}</span><div class="bar"><i style="width:${n?k/n*100:0}%"></i></div><em>${k}/${n}</em></div>`}).join('')}</div>
+ <div><div class="shead"><h2>Formats</h2></div>${FORMATS.map(f=>{const n=count(f[0]),k=doneIn(f[0]);return `<div class="trow"><span>${f[1]}</span><div class="bar"><i style="width:${n?k/n*100:0}%;background:var(--${f[0]})"></i></div><em>${k}/${n}</em></div>`}).join('')}</div></div></div></div></section>`;
 }
 function subPage(t,i,ff){
  const T=TM[t],sb=SUBS[t][i],its=subItems(t,i),list=its.filter(x=>!ff||x.f===ff),fm=[...new Set(its.map(x=>x.f))],N=SUBS[t].length;
@@ -1016,12 +1042,12 @@ function go(dest){
 /* ===== rewards ===== */
 function toast(html,icon){const t=document.createElement('div');t.className='toast';t.innerHTML=(icon||'')+'<span>'+html+'</span>';$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3100)}
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffc83d" stroke="#1b1838" stroke-width="1.6"/></svg>';
-function addXP(n,why){const before=lvl(ST.xp);ST.xp+=n;save();toast(`+${n} XP &middot; ${why}`,STAR);const after=lvl(ST.xp);paint();if(after>before)setTimeout(()=>levelUp(after),700)}
-function levelUp(i){$('#lvlDlg').innerHTML=`<span style="display:block;width:150px;margin:0 auto">${plat('crown')}</span><h2>Level up, ${nm()}!</h2><p style="font-size:18px">You are now a <b>${LEVELS[i][1]}</b>.${LEVELS[i+1]?` Next stop: ${LEVELS[i+1][1]} at ${LEVELS[i+1][0]} XP.`:''}</p><button class="go" data-close>Keep exploring</button>`;$('#lvlOv').hidden=false;burst(innerWidth/2,innerHeight/2,160)}
+function addXP(n,why){ST.xp+=n;save();toast(`+${n} points &middot; ${why}`,STAR);paint()}
+function medalPop(b){$('#lvlDlg').innerHTML=`<span style="display:block;width:150px;margin:0 auto">${medal(b)}</span><h2>New medal, ${nm()}!</h2><p style="font-size:18px">You won <b>${b[1]}</b>: ${b[2].charAt(0).toLowerCase()+b[2].slice(1)}.</p><button class="go" data-close>Keep exploring</button>`;$('#lvlOv').hidden=false;burst(innerWidth/2,innerHeight/2,160)}
 function checkBadges(){
  const tried=new Set(ST.formats).size;
  const cond={first:ST.opened.length>0,explorer:tried>=3,allformats:tried>=7,polyglot:ST.langs,flash:ST.decks>0,topic:TOPICS.some(t=>doneIn(0,t[0])===count(0,t[0])),curious:ST.opened.length>=10,halfway:ST.done.length>=ITEMS.length/2};
- for(const b of BADGES)if(cond[b[0]]&&!ST.badges.includes(b[0])){ST.badges.push(b[0]);save();setTimeout(()=>{toast(`Badge unlocked: ${b[1]}!`,medal(b));addXP(30,'badge');burst(innerWidth/2,120,70)},400)}
+ for(const b of BADGES)if(cond[b[0]]&&!ST.badges.includes(b[0])){ST.badges.push(b[0]);save();setTimeout(()=>{addXP(30,'new medal');medalPop(b)},400)}
 }
 
 /* ===== downloads ===== */
@@ -1054,7 +1080,7 @@ function openItem(id,dl){
  <label>Step 2: learn here or take it with you</label><div class="lrow"><button class="go" id="startB" style="background:var(--${it.f})">${verb}, ${nm()}!</button><button class="go ghost" id="dlB">${DLI}Download</button></div><p class="hint" style="text-align:left">Downloads come as ${FT[it.f]}. For now you get an example file; the real one arrives with your content.</p><div id="stageBox"></div>`;
  $('#itemDlg').setAttribute('aria-labelledby','itT');$('#itemOv').hidden=false;(dl?$('#dlB'):$('#startB')).focus();
 }
-function finishBtn(){return ST.done.includes(cur)?`<p class="hint">You already finished this one. Nice!</p>`:`<button class="go" id="doneB" style="background:var(--flashcards);width:100%;margin-top:14px">I finished it! Claim +25 XP</button>`}
+function finishBtn(){return ST.done.includes(cur)?`<p class="hint">You already finished this one. Nice!</p>`:`<button class="go" id="doneB" style="background:var(--flashcards);width:100%;margin-top:14px">I finished it! Claim +25 points</button>`}
 function start(){
  const it=ITEMS[cur],lang=$('#itemDlg .lrow .chip[aria-pressed=true]').dataset.lang;$('#itemDlg').dir='ltr';
  if(lang!=='EN'&&!ST.langs){ST.langs=true;save();checkBadges()}
@@ -1080,11 +1106,11 @@ function closeAll(){['#itemOv','#lvlOv'].forEach(s=>$(s).hidden=true);deck=null;
 /* ===== platypus tips ===== */
 function tip(){
  if(!$('#onbOv').hidden||!$('#itemOv').hidden)return;
- const i=lvl(ST.xp),nxt=LEVELS[i+1],untried=FORMATS.find(f=>!ST.formats.includes(f[0])),lock=BADGES.find(b=>!ST.badges.includes(b[0]));
+const untried=FORMATS.find(f=>!ST.formats.includes(f[0])),lock=BADGES.find(b=>!ST.badges.includes(b[0]));
  const tips=[];
- if(nxt)tips.push([`Only ${nxt[0]-ST.xp} XP until you become a ${nxt[1]}, ${nm()}!`,null]);
+ tips.push([`You have ${ST.xp} points and ${ST.badges.length} medals, ${nm()}. Keep going!`,null]);
  if(untried)tips.push([`You haven\u2019t tried ${untried[1].toLowerCase()} yet. Want to peek?`,untried[0]]);
- if(lock)tips.push([`Next badge to grab: ${lock[1]}. ${lock[2]}!`,'journey']);
+ if(lock)tips.push([`Next medal to win: ${lock[1]}. ${lock[2]}!`,'journey']);
  tips.push([`Can\u2019t decide? Try the Surprise me! card. Splash!`,null]);
  const t=tips[Math.floor(Math.random()*tips.length)];
  const act=t[1]==null?'':`<button data-go="${t[1]}">Take me there</button>`;
@@ -1094,12 +1120,22 @@ function tip(){
 /* ===== onboarding ===== */
 let ob={step:0,av:ST.av,name:ST.name};
 function drawOnb(){
- const dots=`<div class="dotsx">${[0,1].map(i=>`<i class="${i===ob.step?'on':''}"></i>`).join('')}</div>`;
- if(ob.step===0)$('#onb').innerHTML=dots+`<div class="namebox"><div class="shieldy" style="width:110px">${plat('thumbs',{face:'happy'})}</div><div><h2>Hello and welcome!</h2><p style="margin:0">Welcome to Data Protection Ocean! What nickname should I call you?</p></div></div><form id="nameF"><label for="nameIn">Your nickname</label><input type="text" id="nameIn" maxlength="20" autocomplete="nickname" placeholder="e.g. Captain Privacy" required value="${esc(ob.name)}"><button class="go" type="submit" style="width:100%;margin-top:16px">Next</button></form>`;
- if(ob.step===1)$('#onb').innerHTML=dots+`<h2>Pick your buddy, ${esc(ob.name)}!</h2><p style="margin:0">This is you on your adventure.</p><div class="avs" role="group" aria-label="Avatars">${AV.map((c,i)=>`<button class="avb" data-av="${i}" aria-pressed="${i===ob.av}" aria-label="Avatar ${i+1}">${avatar(i)}</button>`).join('')}</div><button class="go" id="obGo" style="width:100%;margin-top:18px">Start my adventure!</button>`;
- const f=$('#nameIn');if(f)setTimeout(()=>f.focus(),50);
+ const O=$('#onb'),err=ob.err?`<p class="aerr" role="alert">${esc(ob.err)}</p>`:'';
+ if(ob.mode==='edit'){O.innerHTML=`<button class="x" data-close aria-label="Close">&times;</button><h2>Pick your buddy</h2><div class="avs" role="group" aria-label="Avatars">${AV.map((c,i)=>`<button class="avb" data-av="${i}" aria-pressed="${i===ob.av}" aria-label="Avatar ${i+1}">${avatar(i)}</button>`).join('')}</div><button class="go" id="obGo" style="width:100%;margin-top:18px">Save</button>`;return}
+ const tabs=`<div class="atabs" role="tablist"><button role="tab" aria-selected="${ob.mode==='up'}" data-amode="up">I\u2019m new</button><button role="tab" aria-selected="${ob.mode==='in'}" data-amode="in">I have an account</button></div>`;
+ if(ob.mode==='up'&&ob.step===1){O.innerHTML=`<h2>Pick your buddy, ${esc(ob.name)}!</h2><p style="margin:0">This is you on your adventure.</p><div class="avs" role="group" aria-label="Avatars">${AV.map((c,i)=>`<button class="avb" data-av="${i}" aria-pressed="${i===ob.av}" aria-label="Avatar ${i+1}">${avatar(i)}</button>`).join('')}</div><button class="go" id="obGo" style="width:100%;margin-top:18px">Start my adventure!</button>`;return}
+ const up=ob.mode==='up';
+ O.innerHTML=`<div class="namebox"><div class="shieldy" style="width:110px">${plat('thumbs',{face:'happy'})}</div><div><h2>${up?'Hello and welcome!':'Welcome back!'}</h2><p style="margin:0">${up?'Choose a nickname and a password to save your progress.':'Sign in with your nickname and password.'}</p></div></div>${tabs}
+ <form id="authF" autocomplete="on"><label for="nameIn">Nickname</label><input type="text" id="nameIn" maxlength="20" autocomplete="username" placeholder="e.g. Captain Privacy" required value="${esc(ob.name||'')}">
+ <label for="pwIn">Password</label><input type="password" id="pwIn" minlength="4" maxlength="64" autocomplete="${up?'new-password':'current-password'}" required>
+ ${up?'<label for="pw2In">Repeat password</label><input type="password" id="pw2In" minlength="4" maxlength="64" autocomplete="new-password" required>':''}
+ ${err}<button class="go" type="submit" style="width:100%;margin-top:16px">${up?'Next':'Sign in'}</button></form>
+ <p class="hint" style="text-align:left">Your account is saved on this device only. Remember your password: it can\u2019t be recovered.</p>`;
+ const f=$('#nameIn');if(f)setTimeout(()=>(f.value?$('#pwIn'):f).focus(),50);
 }
-function openOnb(step){ob={step:step||0,av:ST.av,name:ST.name};$('#onbOv').hidden=false;drawOnb()}
+function openOnb(mode){ob={mode:mode||(Object.keys(getAccts()).length?'in':'up'),step:0,av:ST.av||0,name:'',err:''};$('#onbOv').hidden=false;drawOnb()}
+function signIn(k){CUR=k;try{localStorage.setItem(CUR_KEY,k)}catch(e){};ST=Object.assign({},DEF,getAccts()[k].data);$('#onbOv').hidden=true;route();paint()}
+function signOut(){save();CUR=null;try{localStorage.removeItem(CUR_KEY)}catch(e){};ST=Object.assign({},DEF);$('#say').hidden=true;location.hash='home';route();paint();openOnb('in')}
 
 /* ===== effects ===== */
 const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
@@ -1128,12 +1164,30 @@ document.addEventListener('click',e=>{
  const d=t.closest('[data-deck]');if(d&&deck){deck.i=(deck.i+(+d.dataset.deck)+deck.cards.length)%deck.cards.length;deck.seen.add(deck.i);drawDeck();return}
  const fc=t.closest('#fc');if(fc){fc.classList.toggle('flip');return}
  const av=t.closest('[data-av]');if(av){ob.av=+av.dataset.av;drawOnb();return}
- if(t.id==='obGo'){const first=!ST.onboarded;ST.name=ob.name;ST.av=ob.av;ST.onboarded=true;save();$('#onbOv').hidden=true;route();burst(innerWidth/2,innerHeight/2,160);if(first)setTimeout(()=>addXP(10,'welcome gift'),600);return}
- if(t.id==='editMe'){openOnb(0);return}
+ if(t.id==='obGo'){
+  if(ob.mode==='edit'){ST.av=ob.av;save();$('#onbOv').hidden=true;route();return}
+  const a=getAccts(),k=keyOf(ob.name);if(a[k]){ob.step=0;ob.err='That nickname is already taken on this device. Try another one.';drawOnb();return}
+  let base={};try{const old=JSON.parse(localStorage.getItem('dpw2')||'null');if(old&&old.onboarded&&keyOf(old.name||'')===k)base=old}catch(e){}
+  a[k]={name:ob.name,salt:ob.salt,hash:ob.hash,data:Object.assign({},DEF,base,{name:ob.name,av:ob.av,onboarded:true})};
+  if(!setAccts(a)){ob.err='Saving isn\u2019t possible in this browser.';ob.step=0;drawOnb();return}
+  signIn(k);burst(innerWidth/2,innerHeight/2,160);setTimeout(()=>addXP(10,'welcome gift'),600);return}
+ const am=t.closest('[data-amode]');if(am){ob.mode=am.dataset.amode;ob.step=0;ob.err='';drawOnb();return}
+ if(t.closest('[data-signout]')){signOut();return}
+ if(t.id==='editMe'){ob={mode:'edit',av:ST.av};$('#onbOv').hidden=false;drawOnb();return}
  if(t.id==='resetMe'){if(t.dataset.sure){const n=ST.name,a=ST.av;ST=Object.assign({},DEF,{name:n,av:a,onboarded:true});save();route();toast('Fresh start! Good luck, '+nm(),STAR)}else{t.dataset.sure='1';t.textContent='Tap again to erase progress'}return}
  if(t.closest('#shBtn')){const s=$('#say');if(s.hidden)tip();else s.hidden=true}
 });
-document.addEventListener('submit',e=>{if(e.target.id==='nameF'){e.preventDefault();const v=$('#nameIn').value.trim().slice(0,20);if(!v)return;ob.name=v;ob.step=1;drawOnb()}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='authF')return;e.preventDefault();
+ const name=$('#nameIn').value.trim().slice(0,20),pw=$('#pwIn').value,k=keyOf(name);ob.name=name;
+ if(name.length<2){ob.err='Your nickname needs at least 2 characters.';drawOnb();return}
+ if(pw.length<4){ob.err='Your password needs at least 4 characters.';drawOnb();return}
+ const a=getAccts();
+ if(ob.mode==='up'){if(pw!==$('#pw2In').value){ob.err='The two passwords don\u2019t match.';drawOnb();return}
+  if(a[k]){ob.err='That nickname is already taken on this device. Try another one, or sign in.';drawOnb();return}
+  ob.salt=newSalt();ob.hash=await hashPw(pw,ob.salt);ob.err='';ob.step=1;drawOnb();return}
+ if(!a[k]){ob.err='We can\u2019t find that nickname on this device. Check the spelling, or create a new account.';drawOnb();return}
+ if(await hashPw(pw,a[k].salt)!==a[k].hash){ob.err='That password isn\u2019t right. Try again.';drawOnb();return}
+ signIn(k);toast('Welcome back, '+nm()+'!',STAR)});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&(!$('#itemOv').hidden||!$('#lvlOv').hidden))closeAll();
  if(deck&&!$('#itemOv').hidden){const mv=k=>{deck.i=(deck.i+k+deck.cards.length)%deck.cards.length;deck.seen.add(deck.i);drawDeck()};if(e.key==='ArrowRight')mv(1);if(e.key==='ArrowLeft')mv(-1);if((e.key===' '||e.key==='Enter')&&document.activeElement.id==='fc'){e.preventDefault();$('#fc').classList.toggle('flip')}}
@@ -1163,7 +1217,7 @@ function cheer(){if(!$('#onbOv').hidden||!$('#itemOv').hidden||!$('#lvlOv').hidd
 setInterval(cheer,5*60*1000);
 addEventListener('hashchange',()=>route());
 route();checkBadges();
-if(!ST.onboarded||!ST.name)openOnb(0);
+if(!CUR)openOnb();
 }
 </script>
 </body>
