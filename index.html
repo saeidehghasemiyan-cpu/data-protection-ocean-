@@ -1057,7 +1057,7 @@ function route(keep){
  else if(h==='journey')app.innerHTML=journey();
  else app.innerHTML=home();
  if(!keep&&h!=='formats'&&h!=='topics')scrollTo(0,0);
- paint();setTimeout(tip,900);swimMap();
+ paint();swimMap();
 }
 function swimMap(){
  cancelAnimationFrame(swimMap.r);const path=document.getElementById('route'),pip=document.getElementById('mapPip'),inner=document.getElementById('mapPipI');if(!path||!pip)return;
@@ -1254,7 +1254,7 @@ function cheer(){$('#say').dataset.k='';if(!$('#onbOv').hidden||!$('#itemOv').hi
  const s=$('#say');s.innerHTML=msg+(nx?`<br><small style="font-weight:700">Try: ${esc(nx.title)}</small><br><button data-item="${nx.id}">Let\u2019s go!</button>`:'');s.hidden=false;
  const b=$('#shBtn');b.classList.remove('wave');void b.offsetWidth;b.classList.add('wave');
  clearTimeout(tip.t);tip.t=setTimeout(()=>s.hidden=true,12000)}
-setInterval(cheer,5*60*1000);
+
 addEventListener('hashchange',()=>route());
 route();checkBadges();
 
