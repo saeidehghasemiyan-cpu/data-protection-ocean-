@@ -691,6 +691,12 @@ body{zoom:.75}
 .why h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}
 .why p{margin:0 0 10px;font-size:17px;max-width:60ch}
 @media(max-width:560px){.whyg{grid-template-columns:minmax(0,1fr)}.whyart{width:120px}}
+
+/* footer note */
+.fnote{display:flex;gap:14px;align-items:flex-start;max-width:720px}
+.fnote .whyart{flex:none;width:46px;height:54px}.fnote .whyart svg{width:100%;height:100%;animation:none}
+.fnote p{margin:0;font-size:14px;line-height:1.5;color:#d9d6ee}
+.fnote b{color:#fff;font-family:Fredoka,sans-serif;font-size:15px}
 </style>
 </head>
 <body>
@@ -702,8 +708,7 @@ body{zoom:.75}
   </nav>
 </header>
 <main id="app"></main>
-<section class="band why"><div class="wrap whyg"><div class="whyart" id="whyArt"></div><div><h2>Why is the platypus our symbol?</h2><p>Because it’s a strange mix of everything! It’s a mammal that lays eggs, has a duck’s bill, and looks like several animals put together.</p><p><b>Just like data protection!</b> We’re a mix of law, IT, security, technology, and people. We don’t fit into one category, and somehow, we make it all work!</p></div></div></section>
-<footer><div><b>Data Protection Ocean</b><div>Your data, your superpower.</div></div><button class="nb back" data-go="top">Back to the top</button></footer>
+<footer><div class="fnote"><span class="whyart" id="whyArt"></span><p><b>Why is the platypus our symbol?</b> Because it’s a strange mix of everything! It’s a mammal that lays eggs, has a duck’s bill, and looks like several animals put together. Just like data protection! We’re a mix of law, IT, security, technology, and people. We don’t fit into one category, and somehow, we make it all work!</p></div><button class="nb back" data-go="top">Back to the top</button></footer>
 
 <div class="helper"><div class="say" id="say" hidden></div><button class="sh" id="shBtn" aria-label="Ask the platypus for a tip"></button></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
