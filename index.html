@@ -697,6 +697,17 @@ body{zoom:.75}
 .fnote .whyart{flex:none;width:46px;height:54px}.fnote .whyart svg{width:100%;height:100%;animation:none}
 .fnote p{margin:0;font-size:14px;line-height:1.5;color:#d9d6ee}
 .fnote b{color:#fff;font-family:Fredoka,sans-serif;font-size:15px}
+
+/* big player */
+#itemDlg{width:min(1100px,96vw)}
+.stage{min-height:min(62vh,600px);aspect-ratio:auto}
+.stage svg{width:min(180px,30vw);height:auto}
+.stage p{font-size:clamp(20px,2.4vw,28px)}
+.fsb{position:absolute;right:14px;top:14px;border:2px solid #111;background:#fff;color:#111;border-radius:999px;padding:6px 14px;font-weight:800;min-height:40px}
+.stage:fullscreen{border:0;border-radius:0}
+.fc{height:min(60vh,520px)}
+.fc .front{font-size:clamp(28px,4vw,46px)}
+.fc .backf{font-size:clamp(18px,2.2vw,26px);line-height:1.4}
 </style>
 </head>
 <body>
@@ -1068,7 +1079,7 @@ function deco(f){
 
 function bubbles(){let s='';for(let i=0;i<10;i++){const z=16+((i*37)%50);s+=`<i style="left:${(i*97)%100}%;width:${z}px;height:${z}px;animation-duration:${6+(i%5)*2}s;animation-delay:-${i*1.3}s"></i>`}return `<div class="bubbles" aria-hidden="true">${s}</div>`}
 function itemCard(it){const t=TM[it.t],dn=ST.done.includes(it.id),op=ST.opened.includes(it.id);const img=ASSETS.items[it.id];
- return `<div class="item tilt" style="--c:var(--${it.f}-t);--s:var(--${it.f})"><button class="itm" data-item="${it.id}"><span class="thumb">${img?`<img src="${img}" alt="">`:plat(FACC[it.f])}${dn?'<span class="state done">Done</span>':op?'':'<span class="state new">New</span>'}<span class="tt">${TI[it.t]}${esc(t[4])}</span><span class="dur">${esc(it.dur)}</span></span><span class="ib"><b>${esc(it.title)}</b><span class="p">${esc(it.desc)}</span><span class="langs">${it.langs.map(l=>`<span>${l}</span>`).join('')}${dn?'<span class="xp">Completed</span>':''}</span></span></button><button class="dlb" data-dlopen="${it.id}" aria-label="Download ${esc(it.title)}" title="Download">${DLI}</button></div>`}
+ return `<div class="item tilt" style="--c:var(--${it.f}-t);--s:var(--${it.f})"><button class="itm" data-item="${it.id}"><span class="thumb">${img?`<img src="${img}" alt="">`:plat(FACC[it.f])}${dn?'<span class="state done">Done</span>':op?'':'<span class="state new">New</span>'}<span class="tt">${TI[it.t]}${esc(t[4])}</span><span class="dur">${esc(it.dur)}</span></span><span class="ib"><b>${esc(it.title)}</b><span class="p">${esc(it.desc)}</span><span class="langs">${it.langs.map(l=>`<span>${l}</span>`).join('')}${dn?'<span class="xp">Completed</span>':''}</span></span></button>${NODL.includes(it.f)?'':`<button class="dlb" data-dlopen="${it.id}" aria-label="Download ${esc(it.title)}" title="Download">${DLI}</button>`}</div>`}
 function formatPage(f,t){
  const F=FM[f],list=ITEMS.filter(i=>i.f===f&&(!t||i.t===t)),n=count(f),k=doneIn(f);
  const chips=[`<button class="chip" data-go="${f}" aria-pressed="${!t}">All topics</button>`].concat(TOPICS.filter(x=>count(f,x[0])).map(x=>`<button class="chip" data-go="${f}-on-${x[0]}" aria-pressed="${t===x[0]}">${TI[x[0]]}${x[4]}</button>`)).join('');
@@ -1137,6 +1148,7 @@ function checkBadges(){return;
 
 /* ===== downloads ===== */
 const DLI='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const NODL=['games','stories'];
 const FT={games:'a ZIP game pack',videos:'MP4 videos',music:'a ZIP of MP3 songs',podcasts:'a ZIP of MP3 episodes',stories:'PDF storybooks',comics:'PDF comic books',flashcards:'printable card sheets'};
 let DLNS;const getDL=async()=>{if(DLNS!==undefined)return DLNS;try{DLNS=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){DLNS=null}return DLNS};
 setTimeout(getDL,0);
@@ -1162,8 +1174,8 @@ function openItem(id,dl){
  const subs=it.f==='videos'?`<label for="subSel">Subtitles</label><select id="subSel"><option>Off</option>${it.langs.map(l=>`<option>${LN[l]}</option>`).join('')}</select>`:'';
  $('#itemDlg').innerHTML=`<button class="x" data-close aria-label="Close">&times;</button><div class="step"><em style="background:var(--${it.f});color:#fff">${F[1][0]}</em>${F[1]} &middot; ${esc(T[4])} &rsaquo; ${esc(SUBS[it.t][it.s][0])} &middot; ${esc(it.dur)}</div><h2 id="itT">${esc(it.title)}</h2><p style="margin:0;color:var(--soft)">${esc(it.desc)}</p>
  <label>Step 1: choose your language</label><div class="lrow" role="group" aria-label="Language">${it.langs.map((l,i)=>`<button class="chip" data-lang="${l}" aria-pressed="${i===0}">${LN[l]}</button>`).join('')}</div>${subs}
- <label>Step 2: learn here or take it with you</label><div class="lrow"><button class="go" id="startB" style="background:var(--${it.f})">${verb}!</button><button class="go ghost" id="dlB">${DLI}Download</button></div><p class="hint" style="text-align:left">Downloads come as ${FT[it.f]}. For now you get an example file; the real one arrives with your content.</p><div id="stageBox"></div>`;
- $('#itemDlg').setAttribute('aria-labelledby','itT');$('#itemOv').hidden=false;(dl?$('#dlB'):$('#startB')).focus();
+ <label>Step 2: ${NODL.includes(it.f)?'start':'learn here or take it with you'}</label><div class="lrow"><button class="go" id="startB" style="background:var(--${it.f})">${verb}!</button>${NODL.includes(it.f)?'':`<button class="go ghost" id="dlB">${DLI}Download</button>`}</div>${NODL.includes(it.f)?'<p class="hint" style="text-align:left">This one is played right here on the site.</p>':`<p class="hint" style="text-align:left">Downloads come as ${FT[it.f]}. For now you get an example file; the real one arrives with your content.</p>`}<div id="stageBox"></div>`;
+ $('#itemDlg').setAttribute('aria-labelledby','itT');$('#itemOv').hidden=false;((dl&&$('#dlB'))||$('#startB')).focus();
 }
 function finishBtn(){return ST.done.includes(cur)?`<p class="hint">You already finished this one. Nice!</p>`:`<button class="go" id="doneB" style="background:var(--flashcards);width:100%;margin-top:14px">I finished it!</button>`}
 function start(){
@@ -1171,7 +1183,7 @@ function start(){
  if(lang!=='EN'&&!ST.langs){ST.langs=true;save();checkBadges()}
  if(it.f==='flashcards'&&DECKS[it.t]){deck={cards:DECKS[it.t],i:0,seen:new Set([0])};drawDeck();return}
  const timed=['videos','music','podcasts'].includes(it.f);
- $('#stageBox').innerHTML=`<div class="stage" style="--c:var(--${it.f})"><div><div class="a-bob">${FI[it.f]}</div><p>${esc(it.title)} &middot; <span dir="auto">${LN[lang]}</span></p><small>Your content will appear here once it is added.</small></div>${timed?'<div class="pbar"><i></i></div>':''}</div>${finishBtn()}`;
+ $('#stageBox').innerHTML=`<div class="stage" style="--c:var(--${it.f})"><div><div class="a-bob">${FI[it.f]}</div><p>${esc(it.title)} &middot; <span dir="auto">${LN[lang]}</span></p><small>Your content will appear here once it is added.</small></div>${timed?'<div class="pbar"><i></i></div>':''}<button class="fsb" id="fsB" aria-label="Full screen">Full screen</button></div>${finishBtn()}`;$('#stageBox .stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
 }
 function drawDeck(){
  const c=deck.cards[deck.i],all=deck.seen.size===deck.cards.length;
@@ -1242,6 +1254,7 @@ document.addEventListener('click',e=>{
  const it=t.closest('[data-item]');if(it){$('#say').hidden=true;openItem(+it.dataset.item);return}
  const l=t.closest('[data-lang]');if(l){l.parentElement.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===l));return}
  if(t.id==='startB'){start();return}
+ if(t.id==='fsB'){const st=t.closest('.stage');try{(st.requestFullscreen||st.webkitRequestFullscreen).call(st).catch(()=>{})}catch(e){}return}
  if(t.closest('#dlB')){download(cur,$('#itemDlg .lrow .chip[aria-pressed=true]').dataset.lang);return}
  const dlo=t.closest('[data-dlopen]');if(dlo){openItem(+dlo.dataset.dlopen,true);return}
  if(t.id==='doneB'){complete();return}
