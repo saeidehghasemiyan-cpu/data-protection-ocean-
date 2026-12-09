@@ -676,6 +676,13 @@ main>section{animation:enter .5s cubic-bezier(.3,1.3,.5,1)}
 body{zoom:.75}
 @media(max-width:560px){body{zoom:.85}}
 .say .mail{font-weight:800;color:#1f5f9e;word-break:break-all}
+
+.dial{animation:spin 8s linear infinite;transform-origin:4px -54px;transform-box:view-box}
+.isl .dial{transform-box:fill-box;transform-origin:center}
+.sand{animation:sandf .8s linear infinite}
+@keyframes sandf{to{stroke-dashoffset:-14}}
+.siren{animation:blinkb 1s steps(2) infinite}
+.papers{animation:float 3s ease-in-out infinite;transform-box:fill-box}
 </style>
 </head>
 <body>
@@ -684,7 +691,6 @@ body{zoom:.75}
   <nav>
     <button class="nb hide-s" data-go="topics">Topics</button>
     <button class="nb hide-s" data-go="formats">Formats</button>
-    <button class="nb me" data-go="journey" aria-label="My points and progress"><span class="av" id="hdrAv"></span><span class="xpw"><b><span id="hPts">0</span> points</b><small>My progress</small></span></button>
   </nav>
 </header>
 <main id="app"></main>
@@ -832,8 +838,8 @@ const wave=(txt,cls)=>`<span style="white-space:nowrap">${[...txt].map((c,i)=>`<
 function paint(){
  const lp=$('#logoP');if(lp&&!lp.innerHTML)lp.innerHTML=plat('plain',{head:1});
  document.querySelectorAll('.nm').forEach(e=>e.textContent=ST.name||'friend');
- $('#hdrAv').innerHTML=STAR;
- $('#hPts').textContent=ST.xp;
+ 
+
  $('#shBtn').innerHTML=shieldy();
 }
 function ringSvg(p,label){const r=40,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="color-mix(in srgb,currentColor 14%,transparent)" stroke-width="12"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--flashcards)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="26" fill="currentColor">${label}</text></svg>`}
@@ -924,6 +930,45 @@ ${[170,230,290,350].map(x=>`<circle cx="${x}" cy="368" r="11" fill="#cdeefa" ${S
 </svg>`;
 
 
+const LM2={
+ personal:`<path d="M-28 0l12-44M28 0l-12-44M0 0v-40" stroke="#111" stroke-width="9" stroke-linecap="round"/><path d="M-28 0l12-44M28 0l-12-44M0 0v-40" stroke="#b07a46" stroke-width="4" stroke-linecap="round"/>
+<rect x="-52" y="-116" width="104" height="74" rx="11" fill="#fff" stroke="#111" stroke-width="4"/><path d="M-52 -96v-9a11 11 0 0111-11h82a11 11 0 0111 11v9z" fill="#5f9fd4" stroke="#111" stroke-width="4" stroke-linejoin="round"/><circle cx="-38" cy="-106" r="3" fill="#fff"/><circle cx="-28" cy="-106" r="3" fill="#fff"/>
+<rect x="-42" y="-88" width="34" height="38" rx="6" fill="#ffe9b0" stroke="#111" stroke-width="3"/><path d="M-37 -54q0-20 12-20t12 20z" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M-30 -70q5-4 10 0l2 5q-7 3-14 0z" fill="#e60000" stroke="#111" stroke-width="1.8"/><circle cx="-31" cy="-74" r="1.6" fill="#111"/><circle cx="-19" cy="-74" r="1.6" fill="#111"/>
+<path d="M0 -82h38M0 -72h30M0 -62h22" stroke="#cfd4dd" stroke-width="5" stroke-linecap="round"/><g fill="none" stroke="#e60000" stroke-width="2.2" stroke-linecap="round"><path d="M30 -48a8 8 0 0116 0"/><path d="M33 -48a5 5 0 0110 0v4"/><path d="M38 -48v6"/></g>`,
+ collect:`<path d="M-26 0l8-14M26 0l-8-14" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+<rect x="-40" y="-114" width="80" height="104" rx="10" fill="#c98b4e" stroke="#111" stroke-width="4"/><path d="M28 -112v100" stroke="#a8703c" stroke-width="8" opacity=".6"/>
+<rect x="-31" y="-100" width="62" height="84" rx="4" fill="#fff" stroke="#111" stroke-width="3"/><path d="M-16 -122h32v14a4 4 0 01-4 4h-24a4 4 0 01-4-4z" fill="#9aa0ac" stroke="#111" stroke-width="3.5"/><circle cy="-116" r="3.5" fill="#fff" stroke="#111" stroke-width="2"/>
+${[0,1,2].map(i=>`<rect x="-24" y="${-90+i*24}" width="14" height="14" rx="3" fill="#d4f0dc" stroke="#111" stroke-width="2.5"/><path d="M-21 ${-83+i*24}l3 4 7-8" fill="none" stroke="#2f9e5a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-4 ${-83+i*24}h${24-i*6}" stroke="#111" stroke-width="3" stroke-linecap="round"/>`).join('')}
+<g transform="translate(34 -40) rotate(35)"><rect x="-5" y="-40" width="10" height="40" fill="#efc93a" stroke="#111" stroke-width="3"/><path d="M-5 0l5 10 5-10z" fill="#ffe3a3" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><rect x="-5" y="-46" width="10" height="7" rx="2" fill="#ff7aa8" stroke="#111" stroke-width="2.5"/></g>`,
+ sharing:`<path d="M-6 0v-46" stroke="#111" stroke-width="12" stroke-linecap="round"/><path d="M-6 0v-46" stroke="#b07a46" stroke-width="5" stroke-linecap="round"/>
+<path d="M-44 -46v-34a22 22 0 0122-22h34a22 22 0 0122 22v34z" fill="#5f9fd4" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M-44 -80a22 22 0 0144 0v34" fill="#3f7fc0" stroke="#111" stroke-width="3.5"/><path d="M-36 -84a14 14 0 0122-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
+<path d="M34 -90v-28h20l-5 7 5 7H34" fill="#e60000" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<g transform="rotate(-8 8 -66)"><rect x="-10" y="-80" width="38" height="26" rx="3" fill="#fff" stroke="#111" stroke-width="3"/><path d="M-10 -78l19 13 19-13" fill="none" stroke="#111" stroke-width="2.5"/><circle cx="9" cy="-58" r="6" fill="#efc93a" stroke="#111" stroke-width="2.2"/><path d="M7 -59h4" stroke="#111" stroke-width="2"/></g>
+<path d="M30 -60q20-20 30-52" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/>
+<g class="plane"><path d="M44 -112l34-12-14 30-6-10z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M58 -104l20-20" stroke="#111" stroke-width="2"/></g>`,
+ storing:`<rect x="-38" y="-6" width="12" height="8" rx="2" fill="#111"/><rect x="26" y="-6" width="12" height="8" rx="2" fill="#111"/>
+<rect x="-46" y="-104" width="92" height="100" rx="12" fill="#8e96a8" stroke="#111" stroke-width="4"/><rect x="-38" y="-96" width="76" height="84" rx="8" fill="#c7ccd6" stroke="#111" stroke-width="3.5"/><path d="M-30 -90h40" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+<rect x="-44" y="-84" width="8" height="14" rx="2" fill="#5b6374" stroke="#111" stroke-width="2.5"/><rect x="-44" y="-38" width="8" height="14" rx="2" fill="#5b6374" stroke="#111" stroke-width="2.5"/>
+<circle cx="4" cy="-54" r="22" fill="#eef0f4" stroke="#111" stroke-width="4"/><g class="dial"><circle cx="4" cy="-54" r="13" fill="#efc93a" stroke="#111" stroke-width="3"/><path d="M4 -67v7M4 -41v-7M-9 -54h7M17 -54h-7" stroke="#111" stroke-width="2.5"/></g><circle cx="4" cy="-54" r="3" fill="#111"/>
+<path d="M30 -64v20" stroke="#111" stroke-width="8" stroke-linecap="round"/><path d="M30 -64v20" stroke="#e7e9ee" stroke-width="3.5" stroke-linecap="round"/>`,
+ ai:`<path d="M-22 0v-8M22 0v-8" stroke="#111" stroke-width="8" stroke-linecap="round"/>
+<path d="M-30 -60h-10v22M30 -60h10v22" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-40" cy="-36" r="6" fill="#cfd4dd" stroke="#111" stroke-width="3"/><circle cx="40" cy="-36" r="6" fill="#cfd4dd" stroke="#111" stroke-width="3"/>
+<rect x="-28" y="-66" width="56" height="58" rx="14" fill="#cfd4dd" stroke="#111" stroke-width="4"/><path d="M18 -60v44" stroke="#aab1bf" stroke-width="7" stroke-linecap="round"/><circle cx="-8" cy="-40" r="7" fill="#ff7aa8" stroke="#111" stroke-width="2.5" class="a-pulse"/><path d="M4 -46h12M4 -38h8" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+<path d="M0 -118v-12" stroke="#111" stroke-width="4"/><circle class="a-blink" cy="-134" r="7" fill="#efc93a" stroke="#111" stroke-width="3"/>
+<circle cx="-36" cy="-92" r="7" fill="#e60000" stroke="#111" stroke-width="3"/><circle cx="36" cy="-92" r="7" fill="#e60000" stroke="#111" stroke-width="3"/>
+<rect x="-34" y="-120" width="68" height="54" rx="18" fill="#eef0f4" stroke="#111" stroke-width="4"/><rect x="-25" y="-111" width="50" height="34" rx="12" fill="#2b2b3a" stroke="#111" stroke-width="3"/><path d="M-26 -114q8-4 18-3" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<g class="blink"><ellipse cx="-10" cy="-96" rx="5" ry="6" fill="#7fe3f0"/><ellipse cx="10" cy="-96" rx="5" ry="6" fill="#7fe3f0"/></g><path d="M-6 -86q6 4 12 0" fill="none" stroke="#7fe3f0" stroke-width="2.5" stroke-linecap="round"/>`,
+ retention:`<rect x="-34" y="-12" width="68" height="12" rx="4" fill="#c98b4e" stroke="#111" stroke-width="4"/><rect x="-34" y="-122" width="68" height="12" rx="4" fill="#c98b4e" stroke="#111" stroke-width="4"/>
+<path d="M-28 -12v-98M28 -12v-98" stroke="#111" stroke-width="7"/><path d="M-28 -12v-98M28 -12v-98" stroke="#b07a46" stroke-width="3"/>
+<path d="M-20 -110h40q0 30-16 44q16 14 16 54h-40q0-40 16-54q-16-14-16-44z" fill="#e8f7ff" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M-14 -102h28q-2 18-14 26q-12-8-14-26z" fill="#efc93a"/><path d="M-16 -14q2-18 16-24q14 6 16 24z" fill="#efc93a"/><path class="sand" d="M0 -74v34" stroke="#efc93a" stroke-width="3" stroke-dasharray="3 4"/>
+<path d="M-14 -106q2 10 8 18" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+<g transform="translate(52 0)"><path d="M-14 0l-3-30h34l-3 30z" fill="#2f8f84" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/><path d="M-20 -32h40" stroke="#111" stroke-width="5" stroke-linecap="round"/><path d="M-6 -24v18M6 -24v18" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M-4 -38h8" stroke="#111" stroke-width="4" stroke-linecap="round"/></g>`,
+ breach:`<path d="M-50 0v-74" stroke="#111" stroke-width="8" stroke-linecap="round"/><path d="M-50 0v-74" stroke="#9aa0ac" stroke-width="3.5" stroke-linecap="round"/>
+<g class="siren"><path d="M-64 -74q0-24 14-24t14 24z" fill="#e60000" stroke="#111" stroke-width="3.5"/><rect x="-68" y="-78" width="36" height="8" rx="2" fill="#111"/><path d="M-56 -92q2-4 6-4" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><path class="a-blink" d="M-74 -106l-8-8M-26 -106l8-8M-50 -112v-10" stroke="#e60000" stroke-width="4" stroke-linecap="round"/>
+<path d="M-10 -66v-20a18 18 0 0136 0v4" fill="none" stroke="#111" stroke-width="13" stroke-linecap="round"/><path d="M-10 -66v-20a18 18 0 0136 0v4" fill="none" stroke="#c7ccd6" stroke-width="6" stroke-linecap="round"/>
+<rect x="-22" y="-64" width="58" height="56" rx="10" fill="#efc93a" stroke="#111" stroke-width="4"/><path d="M8 -64l-6 14 8 8-6 12 4 10" fill="none" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/><circle cx="-6" cy="-40" r="6" fill="#111"/>
+<g class="papers"><g transform="translate(46 -84) rotate(18)"><rect x="-9" y="-12" width="18" height="22" rx="2" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M-5 -6h10M-5 0h8" stroke="#cfd4dd" stroke-width="2.5"/></g><g transform="translate(30 -110) rotate(-14)"><rect x="-8" y="-10" width="16" height="20" rx="2" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M-4 -4h8M-4 2h6" stroke="#cfd4dd" stroke-width="2.5"/></g></g>`};
 const LM={
  collect:`<path d="M-26 0l6-10M26 0l-6-10" stroke="#111" stroke-width="5" stroke-linecap="round"/><rect x="-36" y="-104" width="72" height="96" rx="9" fill="#c98b4e" stroke="#111" stroke-width="4"/><rect x="-27" y="-92" width="54" height="76" rx="3" fill="#fff" stroke="#111" stroke-width="3"/><rect x="-14" y="-110" width="28" height="14" rx="4" fill="#9aa0ac" stroke="#111" stroke-width="3.5"/>${[0,1,2].map(i=>`<rect x="-20" y="${-82+i*22}" width="12" height="12" rx="2" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M-18 ${-76+i*22}l3 3 6-7" fill="none" stroke="#2f9e5a" stroke-width="3" stroke-linecap="round"/><path d="M-2 ${-76+i*22}h20" stroke="#111" stroke-width="3" stroke-linecap="round"/>`).join('')}`,
  sharing:`<path d="M-4 0v-50" stroke="#111" stroke-width="12" stroke-linecap="round"/><path d="M-4 0v-50" stroke="#a8743f" stroke-width="6" stroke-linecap="round"/><path d="M-38 -48v-30a20 20 0 0120-20h30a20 20 0 0120 20v30z" fill="#5f9fd4" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M-38 -78a20 20 0 0140 0v30" fill="none" stroke="#111" stroke-width="3"/><path d="M32 -84v-22h16l-4 6 4 6H32" fill="#e60000" stroke="#111" stroke-width="3" stroke-linejoin="round"/><rect x="-12" y="-72" width="30" height="20" rx="3" fill="#fff" stroke="#111" stroke-width="3"/><path d="M-12 -70l15 10 15-10" fill="none" stroke="#111" stroke-width="2.5"/><circle cx="3" cy="-56" r="5" fill="#efc93a" stroke="#111" stroke-width="2"/><g class="plane"><path d="M-46 -118l40 -12-22 26-4-10z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/></g>`,
@@ -946,8 +991,8 @@ function mapSvg(){
 <path d="M${x-66} ${y+6}v16q0 20 66 20t66-20V${y+6}" fill="#d9a85a" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/>
 <path d="M${x-40} ${y+30}l6 6M${x+20} ${y+33}l8 4M${x-8} ${y+36}l4 4" stroke="#b78a43" stroke-width="3" stroke-linecap="round"/>
 <ellipse cx="${x}" cy="${y+6}" rx="66" ry="22" fill="#ffe3a3" stroke="#111" stroke-width="3.5"/>
-<ellipse cx="${x}" cy="${y+2}" rx="50" ry="15" fill="${t[3]}" stroke="#111" stroke-width="3"/>
-<g transform="translate(${x} ${y+6}) scale(.56)">${LM[t[0]]}</g>
+<ellipse cx="${x}" cy="${y+2}" rx="50" ry="15" fill="${t[3]}" stroke="#111" stroke-width="3"/><path d="M${x-54} ${y+14}q20 8 40 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M${x-40} ${y+4}l2-6 2 6M${x+34} ${y+6}l2-6 2 6M${x+42} ${y}l2-5 2 5" fill="none" stroke="#2f7a45" stroke-width="2" stroke-linecap="round"/>
+<g transform="translate(${x} ${y+8}) scale(.7)">${LM2[t[0]]||LM[t[0]]}</g>
 
 <rect x="${x-w/2}" y="${y+50}" width="${w}" height="30" rx="15" fill="#fff" stroke="#111" stroke-width="3"/><text x="${x}" y="${y+70}" text-anchor="middle" font-size="15.5" fill="#111">${t[4]}</text>
 <g transform="translate(${x+w/2-2} ${y+50})"><circle r="13" fill="${done?'#2f9e5a':'#111'}" stroke="#111" stroke-width="2.5"/><text y="4.5" text-anchor="middle" font-size="11" fill="#fff">${k}/${n}</text></g></g></g>`}).join('');
@@ -1016,7 +1061,7 @@ function deco(f){
 
 function bubbles(){let s='';for(let i=0;i<10;i++){const z=16+((i*37)%50);s+=`<i style="left:${(i*97)%100}%;width:${z}px;height:${z}px;animation-duration:${6+(i%5)*2}s;animation-delay:-${i*1.3}s"></i>`}return `<div class="bubbles" aria-hidden="true">${s}</div>`}
 function itemCard(it){const t=TM[it.t],dn=ST.done.includes(it.id),op=ST.opened.includes(it.id);const img=ASSETS.items[it.id];
- return `<div class="item tilt" style="--c:var(--${it.f}-t);--s:var(--${it.f})"><button class="itm" data-item="${it.id}"><span class="thumb">${img?`<img src="${img}" alt="">`:plat(FACC[it.f])}${dn?'<span class="state done">Done</span>':op?'':'<span class="state new">New</span>'}<span class="tt">${TI[it.t]}${esc(t[4])}</span><span class="dur">${esc(it.dur)}</span></span><span class="ib"><b>${esc(it.title)}</b><span class="p">${esc(it.desc)}</span><span class="langs">${it.langs.map(l=>`<span>${l}</span>`).join('')}<span class="xp">${dn?'Completed':'+25 points'}</span></span></span></button><button class="dlb" data-dlopen="${it.id}" aria-label="Download ${esc(it.title)}" title="Download">${DLI}</button></div>`}
+ return `<div class="item tilt" style="--c:var(--${it.f}-t);--s:var(--${it.f})"><button class="itm" data-item="${it.id}"><span class="thumb">${img?`<img src="${img}" alt="">`:plat(FACC[it.f])}${dn?'<span class="state done">Done</span>':op?'':'<span class="state new">New</span>'}<span class="tt">${TI[it.t]}${esc(t[4])}</span><span class="dur">${esc(it.dur)}</span></span><span class="ib"><b>${esc(it.title)}</b><span class="p">${esc(it.desc)}</span><span class="langs">${it.langs.map(l=>`<span>${l}</span>`).join('')}${dn?'<span class="xp">Completed</span>':''}</span></span></button><button class="dlb" data-dlopen="${it.id}" aria-label="Download ${esc(it.title)}" title="Download">${DLI}</button></div>`}
 function formatPage(f,t){
  const F=FM[f],list=ITEMS.filter(i=>i.f===f&&(!t||i.t===t)),n=count(f),k=doneIn(f);
  const chips=[`<button class="chip" data-go="${f}" aria-pressed="${!t}">All topics</button>`].concat(TOPICS.filter(x=>count(f,x[0])).map(x=>`<button class="chip" data-go="${f}-on-${x[0]}" aria-pressed="${t===x[0]}">${TI[x[0]]}${x[4]}</button>`)).join('');
@@ -1034,9 +1079,8 @@ function topicPage(t){
  <p class="note">Example subtopics: the real ones will be added with the content.</p></div></div></section>`;
 }
 function journey(){
- return `<section><div class="band pban" style="--c:#1b1838">${bubbles()}<div class="wrap"><div class="bigic">${plat('thumbs')}</div><div style="flex:1 1 300px"><button class="nb back" data-go="home">&larr; Home</button><h1>My progress</h1><p>${ST.xp} points &middot; ${ST.done.length} of ${ITEMS.length} activities done</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="nb back" id="resetMe">Start over</button></div></div></div></div>
- <div class="band"><div class="wrap"><div class="shead"><h2>How you score</h2></div><div class="chips"><span class="chip">Open a new activity: +5</span><span class="chip">Finish an activity: +25</span><span class="chip">First download: +10</span></div>
- <div class="jgrid" style="margin-top:28px"><div><div class="shead"><h2>Topics</h2></div>${TOPICS.map(t=>{const n=count(0,t[0]),k=doneIn(0,t[0]);return `<div class="trow"><span>${t[4]}</span><div class="bar"><i style="width:${n?k/n*100:0}%"></i></div><em>${k}/${n}</em></div>`}).join('')}</div>
+ return `<section><div class="band pban" style="--c:#1b1838">${bubbles()}<div class="wrap"><div class="bigic">${plat('thumbs')}</div><div style="flex:1 1 300px"><button class="nb back" data-go="home">&larr; Home</button><h1>My progress</h1><p>${ST.done.length} of ${ITEMS.length} activities done</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="nb back" id="resetMe">Start over</button></div></div></div></div>
+ <div class="band"><div class="wrap"> <div class="jgrid" style="margin-top:28px"><div><div class="shead"><h2>Topics</h2></div>${TOPICS.map(t=>{const n=count(0,t[0]),k=doneIn(0,t[0]);return `<div class="trow"><span>${t[4]}</span><div class="bar"><i style="width:${n?k/n*100:0}%"></i></div><em>${k}/${n}</em></div>`}).join('')}</div>
  <div><div class="shead"><h2>Formats</h2></div>${FORMATS.map(f=>{const n=count(f[0]),k=doneIn(f[0]);return `<div class="trow"><span>${f[1]}</span><div class="bar"><i style="width:${n?k/n*100:0}%;background:var(--${f[0]})"></i></div><em>${k}/${n}</em></div>`}).join('')}</div></div></div></div></section>`;
 }
 function subPage(t,i,ff){
@@ -1076,7 +1120,7 @@ function go(dest){
 /* ===== rewards ===== */
 function toast(html,icon){const t=document.createElement('div');t.className='toast';t.innerHTML=(icon||'')+'<span>'+html+'</span>';$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3100)}
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffc83d" stroke="#1b1838" stroke-width="1.6"/></svg>';
-function addXP(n,why){ST.xp+=n;save();toast(`+${n} points &middot; ${why}`,STAR);paint()}
+function addXP(){}
 function medalPop(b){$('#lvlDlg').innerHTML=`<span style="display:block;width:150px;margin:0 auto">${medal(b)}</span><h2>New medal, ${nm()}!</h2><p style="font-size:18px">You won <b>${b[1]}</b>: ${b[2].charAt(0).toLowerCase()+b[2].slice(1)}.</p><button class="go" data-close>Keep exploring</button>`;$('#lvlOv').hidden=false;burst(innerWidth/2,innerHeight/2,160)}
 function checkBadges(){return;
  const tried=new Set(ST.formats).size;
@@ -1114,7 +1158,7 @@ function openItem(id,dl){
  <label>Step 2: learn here or take it with you</label><div class="lrow"><button class="go" id="startB" style="background:var(--${it.f})">${verb}!</button><button class="go ghost" id="dlB">${DLI}Download</button></div><p class="hint" style="text-align:left">Downloads come as ${FT[it.f]}. For now you get an example file; the real one arrives with your content.</p><div id="stageBox"></div>`;
  $('#itemDlg').setAttribute('aria-labelledby','itT');$('#itemOv').hidden=false;(dl?$('#dlB'):$('#startB')).focus();
 }
-function finishBtn(){return ST.done.includes(cur)?`<p class="hint">You already finished this one. Nice!</p>`:`<button class="go" id="doneB" style="background:var(--flashcards);width:100%;margin-top:14px">I finished it! Claim +25 points</button>`}
+function finishBtn(){return ST.done.includes(cur)?`<p class="hint">You already finished this one. Nice!</p>`:`<button class="go" id="doneB" style="background:var(--flashcards);width:100%;margin-top:14px">I finished it!</button>`}
 function start(){
  const it=ITEMS[cur],lang=$('#itemDlg .lrow .chip[aria-pressed=true]').dataset.lang;$('#itemDlg').dir='ltr';
  if(lang!=='EN'&&!ST.langs){ST.langs=true;save();checkBadges()}
@@ -1243,7 +1287,7 @@ const CHEER=[
  ()=>`Data heroes never stop exploring. What\u2019s next?`,
  ()=>`Nice work! There\u2019s still treasure to find on the islands.`];
 /* IPCO contact shown when the platypus in the corner is clicked. Put the real address here. */
-const IPCO_EMAIL='';
+const IPCO_EMAIL='ipco.io@geneva.msf.org';
 function contact(){const s=$('#say');s.dataset.k='c';
  s.innerHTML=`<b style="font:700 17px Fredoka,sans-serif">Any questions?</b><br>Contact IPCO and they\u2019ll be happy to help.${IPCO_EMAIL?`<br><a class="mail" href="mailto:${esc(IPCO_EMAIL)}">${esc(IPCO_EMAIL)}</a><br><button id="cpyMail">Copy email</button>`:''}`;
  s.hidden=false;clearTimeout(tip.t);tip.t=setTimeout(()=>s.hidden=true,15000)}
