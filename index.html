@@ -675,6 +675,7 @@ main>section{animation:enter .5s cubic-bezier(.3,1.3,.5,1)}
 /* show at 75% scale on larger screens */
 body{zoom:.75}
 @media(max-width:560px){body{zoom:.85}}
+.say .mail{font-weight:800;color:#1f5f9e;word-break:break-all}
 </style>
 </head>
 <body>
@@ -1137,7 +1138,7 @@ function complete(){
 function closeAll(){['#itemOv','#lvlOv'].forEach(s=>$(s).hidden=true);deck=null;route(true)}
 
 /* ===== platypus tips ===== */
-function tip(){
+function tip(){$('#say').dataset.k='';
  if(!$('#onbOv').hidden||!$('#itemOv').hidden)return;
 const untried=FORMATS.find(f=>!ST.formats.includes(f[0])),lock=BADGES.find(b=>!ST.badges.includes(b[0]));
  const tips=[];
@@ -1207,7 +1208,8 @@ document.addEventListener('click',e=>{
  if(t.closest('[data-signout]')){signOut();return}
  if(t.id==='editMe'){ob={mode:'edit',av:ST.av};$('#onbOv').hidden=false;drawOnb();return}
  if(t.id==='resetMe'){if(t.dataset.sure){ST=Object.assign({},DEF,{onboarded:true});save();route();toast('Fresh start! Good luck.',STAR)}else{t.dataset.sure='1';t.textContent='Tap again to erase progress'}return}
- if(t.closest('#shBtn')){const s=$('#say');if(s.hidden)tip();else s.hidden=true}
+ if(t.closest('#cpyMail')){try{navigator.clipboard.writeText(IPCO_EMAIL).then(()=>toast('Email address copied',STAR),()=>toast('Copy it from the bubble: '+IPCO_EMAIL))}catch(e){toast('Copy it from the bubble: '+IPCO_EMAIL)}return}
+ if(t.closest('#shBtn')){const s=$('#say');if(!s.hidden&&s.dataset.k==='c'){s.hidden=true;return}contact()}
 });
 document.addEventListener('submit',async e=>{if(e.target.id!=='authF')return;e.preventDefault();
  const name=$('#nameIn').value.trim().slice(0,20),pw=$('#pwIn').value,k=keyOf(name);ob.name=name;
@@ -1228,8 +1230,8 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointermove',e=>{const h=$('#heroart');if(!h||RM)return;const r=h.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;h.querySelectorAll('[data-d]').forEach(g=>{const d=+g.dataset.d;g.setAttribute('transform',`translate(${(x*-16*d).toFixed(1)} ${(y*-8*d).toFixed(1)})`)})});
 const ZM=()=>parseFloat(getComputedStyle(document.body).zoom)||1;
 function isCard(g){const c=$('#iscard'),w=$('#mapwrap');if(!c||!w)return;if(!g){c.hidden=true;return}
- const id=g.dataset.go.slice(6),t=TM[id],n=count(0,id),k=doneIn(0,id);
- c.innerHTML=`<span class="tagx tt2">Topic</span><b>${t[1]}</b><p>${t[2]}.</p><div class="fchips">${SUBS[id].map(sb=>`<span style="--c:#fff6d6">${esc(sb[0])}</span>`).join('')}</div><small>${SUBS[id].length} subtopics &middot; ${k} of ${n} done</small>`;
+ const id=g.dataset.go.slice(6),t=TM[id];
+ c.innerHTML=`<b>${t[1]}</b><p>${t[2]}.</p>`;
  const r=g.getBoundingClientRect(),R=w.getBoundingClientRect();c.hidden=false;const cw=c.offsetWidth,ch=c.offsetHeight;
  const zz=ZM();let x=r.left-R.left+r.width/2-cw*zz/2,y=r.top-R.top-ch*zz-6;if(y<0)y=r.bottom-R.top+6;x=Math.max(4,Math.min(R.width-cw-4,x));const z=ZM();c.style.left=x/z+'px';c.style.top=y/z+'px'}
 document.addEventListener('pointerover',e=>{const g=e.target.closest&&e.target.closest('.isl');if(g)isCard(g);else if(!e.target.closest||!e.target.closest('#iscard'))isCard(null)});
@@ -1240,8 +1242,13 @@ const CHEER=[
  ()=>`Splash! You\u2019ve been learning for a while. One more adventure?`,
  ()=>`Data heroes never stop exploring. What\u2019s next?`,
  ()=>`Nice work! There\u2019s still treasure to find on the islands.`];
+/* IPCO contact shown when the platypus in the corner is clicked. Put the real address here. */
+const IPCO_EMAIL='';
+function contact(){const s=$('#say');s.dataset.k='c';
+ s.innerHTML=`<b style="font:700 17px Fredoka,sans-serif">Any questions?</b><br>Contact IPCO and they\u2019ll be happy to help.${IPCO_EMAIL?`<br><a class="mail" href="mailto:${esc(IPCO_EMAIL)}">${esc(IPCO_EMAIL)}</a><br><button id="cpyMail">Copy email</button>`:''}`;
+ s.hidden=false;clearTimeout(tip.t);tip.t=setTimeout(()=>s.hidden=true,15000)}
 let cheerI=0;
-function cheer(){if(!$('#onbOv').hidden||!$('#itemOv').hidden||!$('#lvlOv').hidden)return;
+function cheer(){$('#say').dataset.k='';if(!$('#onbOv').hidden||!$('#itemOv').hidden||!$('#lvlOv').hidden)return;
  const nx=ITEMS.find(i=>!ST.done.includes(i.id)&&!ST.opened.includes(i.id))||ITEMS.find(i=>!ST.done.includes(i.id));
  const msg=CHEER[cheerI++%CHEER.length](nm());
  const s=$('#say');s.innerHTML=msg+(nx?`<br><small style="font-weight:700">Try: ${esc(nx.title)}</small><br><button data-item="${nx.id}">Let\u2019s go!</button>`:'');s.hidden=false;
